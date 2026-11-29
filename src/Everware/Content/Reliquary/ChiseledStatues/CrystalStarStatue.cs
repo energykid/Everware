@@ -38,17 +38,17 @@ public class PowerStar : EverPickupItem
         Item.scale = 0f;
     }
     float sc = 0f;
-    public override bool PreDrawInWorld(SpriteBatch spriteBatch, Color lightColor, Color alphaColor, ref float rotation, ref float scale, int whoAmI)
+    public override bool PreDrawInWorld(WorldItem item, SpriteBatch sb, Color lightColor, Color alphaColor, ref float rotation, ref float scale, int whoAmI)
     {
-        Lighting.AddLight(Item.Center, 0.4f, 0, 0.4f);
-        float rot = Item.velocity.X * 0.3f;
+        Lighting.AddLight(item.Center, 0.4f, 0, 0.4f);
+        float rot = item.velocity.X * 0.3f;
         Item.scale = MathHelper.Lerp(Item.scale, 1f, 0.2f);
         float sc = (float)Math.Pow((double)Easing.OutBack(MathHelper.Clamp(Item.scale, 0f, 1f)), 5);
         Vector2 s = new Vector2(sc, 2 - sc);
         Asset<Texture2D> Glow = Assets.Textures.Misc.SmallGlow.Asset;
         Asset<Texture2D> MainTex = Assets.Textures.Reliquary.ChiseledStatues.PowerStar.Asset;
-        spriteBatch.Draw(Glow.Value, Item.Center - Main.screenPosition, Glow.Frame(), new Color(25, 0, 65, 0), 0f, Glow.Size() / 2f, s * 0.5f, SpriteEffects.None, 0f);
-        spriteBatch.Draw(MainTex.Value, Item.Center - Main.screenPosition, MainTex.Frame(), Color.White, rot, MainTex.Size() / 2f, s, SpriteEffects.None, 0f);
+        sb.Draw(Glow.Value, item.Center - Main.screenPosition, Glow.Frame(), new Color(25, 0, 65, 0), 0f, Glow.Size() / 2f, s * 0.5f, SpriteEffects.None, 0f);
+        sb.Draw(MainTex.Value, item.Center - Main.screenPosition, MainTex.Frame(), Color.White, rot, MainTex.Size() / 2f, s, SpriteEffects.None, 0f);
         return false;
     }
     public override Color? GetAlpha(Color lightColor)
