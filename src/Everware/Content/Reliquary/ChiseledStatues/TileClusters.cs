@@ -14,23 +14,10 @@ namespace Everware.Content.Reliquary.ChiseledStatues;
 
 public sealed class TileCluster : EverProjectile
 {
-    // If you somehow still get a stack overflow, so god help me
-    #region Framing Patches
     public override void Load()
     {
-        On_Item.NewItem_Inner += NewItem_Inner_DisableFauxFraming;
-
-        On_WorldGen.KillTile += KillTile_DisableFauxFraming;
-
-        // Jungle plants
-        On_NPC.SpawnOnPlayer += SpawnOnPlayer_DisableFauxFraming;
-
-        On_WorldGen.SpawnFallingBlockProjectile += SpawnFallingBlockProjectile_DisableFauxFraming;
-
-        On_WorldGen.CheckPot += (orig, i, j, type) => { if (tileFrameCosmeticOnly) { return; } orig(i, j, type); };
-        On_WorldGen.CheckJunglePlant += (orig, i, j, type) => { if (tileFrameCosmeticOnly) { return; } orig(i, j, type); };
-
         On_Main.DrawPlayers_AfterProjectiles += DrawAllBlocks;
+
         // Re-JIT calling methods
         IL_Main.DoDraw += _ => { };
         IL_Main.DrawCapture += _ => { };
@@ -73,68 +60,6 @@ public sealed class TileCluster : EverProjectile
 
         Main.spriteBatch.End();
     }
-
-    private static bool SpawnFallingBlockProjectile_DisableFauxFraming(On_WorldGen.orig_SpawnFallingBlockProjectile orig, int i, int j, Tile tileCache, Tile tileTopCache, Tile tileBottomCache, int type)
-    {
-        if (tileFrameCosmeticOnly)
-        {
-            return false;
-        }
-
-        return orig(i, j, tileCache, tileTopCache, tileBottomCache, type);
-    }
-
-    private static void SpawnOnPlayer_DisableFauxFraming(On_NPC.orig_SpawnOnPlayer orig, int plr, int type)
-    {
-        if (tileFrameCosmeticOnly)
-        {
-            return;
-        }
-
-        orig(plr, type);
-    }
-
-    private static void KillTile_DisableFauxFraming(On_WorldGen.orig_KillTile orig, int i, int j, bool fail, bool effectOnly, bool noItem)
-    {
-        if (tileFrameCosmeticOnly)
-        {
-            return;
-        }
-
-        orig(i, j, fail, effectOnly, noItem);
-    }
-
-    private static int NewItem_Inner_DisableFauxFraming(On_Item.orig_NewItem_Inner orig, IEntitySource source, int x, int y, int width, int height, Item itemToClone, int type, int stack, bool noBroadcast, int prefix, bool noGrabDelay, bool reverseLookup)
-    {
-        if (tileFrameCosmeticOnly)
-        {
-            return -1;
-        }
-
-        return orig(source, x, y, width, height, itemToClone, type, stack, noBroadcast, prefix, noGrabDelay, reverseLookup);
-    }
-
-    private static bool tileFrameCosmeticOnly;
-
-    private static int recursionCount;
-
-    [GlobalTileHooks.TileFrame]
-    private static bool TileFrame(int i, int j, int type, ref bool resetFrame, ref bool noBreak)
-    {
-        if (tileFrameCosmeticOnly)
-        {
-            if (recursionCount > 10)
-            {
-                noBreak = true;
-                return false;
-            }
-
-            recursionCount++;
-        }
-
-        return true;
-    }
-    #endregion
 
     private record struct ClusterTileData(
         bool HasTile,
@@ -215,69 +140,58 @@ public sealed class TileCluster : EverProjectile
             // Clear the edges around the cluster to have tiles inside frame nicely
             ClearEdges();
 
-            tileFrameCosmeticOnly = true;
-            {
-                for (var i = topLeft.X; i < topLeft.X + ClusterSize; i++)
-                    for (var j = topLeft.Y; j < topLeft.Y + ClusterSize; j++)
-                    {
-                        // TODO: 1.4.5 Move to TileFrameCosmetic
-                        recursionCount = 0;
+            for (var i = topLeft.X; i < topLeft.X + ClusterSize; i++)
+            for (var j = topLeft.Y; j < topLeft.Y + ClusterSize; j++)
+            { 
+                var tile = Main.tile[i, j];
 
-                        var priorGen = WorldGen.generatingWorld;
-                        WorldGen.generatingWorld = true;
-                        {
-                            WorldGen.TileFrame(i, j, noBreak: true);
-                        }
-                        WorldGen.generatingWorld = priorGen;
+                WorldGen.TileFrameCosmetic(i, j, tile);
 
-                        var tile = Main.tile[i, j];
-
-                        if (tile.HasTile)
-                        {
-                            WorldGen.KillTile_MakeTileDust(i, j, tile);
-                        }
-                    }
+                if (tile.HasTile)
+                {
+                    WorldGen.KillTile_MakeTileDust(i, j, tile);
+                }
             }
-            tileFrameCosmeticOnly = false;
 
             var tileRenderer = Main.instance.TilesRenderer;
 
             for (var i = topLeft.X; i < topLeft.X + ClusterSize; i++)
-                for (var j = topLeft.Y; j < topLeft.Y + ClusterSize; j++)
+            for (var j = topLeft.Y; j < topLeft.Y + ClusterSize; j++)
+            {
+                var drawData = new TileDrawInfo
                 {
-                    var drawData = new TileDrawInfo
-                    {
-                        tileCache = Main.tile[i, j]
-                    };
-                    drawData.typeCache = drawData.tileCache.type;
-                    drawData.tileFrameX = drawData.tileCache.frameX;
-                    drawData.tileFrameY = drawData.tileCache.frameY;
-                    drawData.tileLight = Color.White;
-                    drawData.colorTint = Color.White;
-                    drawData.finalColor = TileDrawing.GetFinalLight(drawData.tileCache, drawData.typeCache, drawData.tileLight, drawData.colorTint);
-                    tileRenderer.GetTileDrawData(
-                        i,
-                        j,
-                        drawData.tileCache,
-                        drawData.typeCache,
-                        ref drawData.tileFrameX,
-                        ref drawData.tileFrameY,
-                        out drawData.tileWidth,
-                        out drawData.tileHeight,
-                        out drawData.tileTop,
-                        out drawData.halfBrickHeight,
-                        out drawData.addFrX,
-                        out drawData.addFrY,
-                        out drawData.tileSpriteEffect,
-                        out drawData.glowTexture,
-                        out drawData.glowSourceRect,
-                        out drawData.glowColor
-                    );
-                    drawData.drawTexture = tileRenderer.GetTileDrawTexture(drawData.tileCache, i, j);
+                    tileCache = Main.tile[i, j]
+                };
+                drawData.typeCache = drawData.tileCache.type;
+                drawData.tileFrameX = drawData.tileCache.frameX;
+                drawData.tileFrameY = drawData.tileCache.frameY;
+                drawData.tileLight = Color.White;
+                drawData.colorTint = Color.White;
+                drawData.finalColor = TileDrawing.GetFinalLight(drawData.tileCache, drawData.typeCache,
+                    drawData.tileLight, drawData.colorTint);
+                tileRenderer.GetTileDrawData(
+                    i,
+                    j,
+                    drawData.tileCache,
+                    drawData.typeCache,
+                    ref drawData.tileFrameX,
+                    ref drawData.tileFrameY,
+                    out drawData.tileWidth,
+                    out drawData.tileHeight,
+                    out drawData.tileTop,
+                    out drawData.halfBrickHeight,
+                    out drawData.addFrX,
+                    out drawData.addFrY,
+                    out drawData.tileSpriteEffect,
+                    out drawData.glowTexture,
+                    out drawData.glowSourceRect,
+                    out drawData.glowColor
+                );
+                drawData.drawTexture = tileRenderer.GetTileDrawTexture(drawData.tileCache, i, j);
 
-                    if (Main.tileSolid[drawData.typeCache])
-                    {
-                        cluster[i - topLeft.X, j - topLeft.Y] = new ClusterTileData(
+                if (Main.tileSolid[drawData.typeCache])
+                {
+                    cluster[i - topLeft.X, j - topLeft.Y] = new ClusterTileData(
                         drawData.tileCache.HasTile,
                         drawData.tileCache.Slope,
                         drawData.tileCache.IsHalfBlock,
@@ -285,9 +199,9 @@ public sealed class TileCluster : EverProjectile
                         drawData.tileCache.IsTileFullbright,
                         drawData
                     );
-                    }
-
                 }
+
+            }
         }
         RestoreCluster();
 
