@@ -223,12 +223,12 @@ public sealed class TileCluster : EverProjectile
                         // TODO: 1.4.5 Move to TileFrameCosmetic
                         recursionCount = 0;
 
-                        var priorGen = WorldGen.gen;
-                        WorldGen.gen = true;
+                        var priorGen = WorldGen.generatingWorld;
+                        WorldGen.generatingWorld = true;
                         {
                             WorldGen.TileFrame(i, j, noBreak: true);
                         }
-                        WorldGen.gen = priorGen;
+                        WorldGen.generatingWorld = priorGen;
 
                         var tile = Main.tile[i, j];
 
@@ -525,7 +525,7 @@ public sealed class TileCluster : EverProjectile
 
         var transform = Matrix.CreateTranslation(new Vector3(new Vector2(200), 0f));
 
-        var rt = RenderTargetProvider.Shared.Create(Main.graphics.GraphicsDevice, 400, 400);
+        var rt = RenderTargetPool.Shared.Rent(Main.graphics.GraphicsDevice, 400, 400);
 
         sb.End(out var ss);
         using (rt.Scope(clearColor: Color.Transparent))

@@ -21,8 +21,6 @@ public abstract class BaseGlowcoatItem : EverItem
         Item.maxStack = Item.CommonMaxStack;
         Item.useAnimation = 10;
         Item.autoReuse = true;
-        Item.width = GlowAsset.Width();
-        Item.height = GlowAsset.Height();
         SetColor();
     }
 

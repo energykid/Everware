@@ -16,7 +16,6 @@ public class Pyrocleavers : EverWeaponItem
         Item.DefaultToBasicWeapon(28, 25, DamageClass.Melee);
         Item.shoot = ModContent.ProjectileType<PyrocleaverProjectile>();
         Item.shootSpeed = 8f;
-        Item.width = Item.height = 32;
         Item.autoReuse = true;
         Item.UseSound = SoundID.DD2_MonkStaffSwing with { PitchRange = (0f, 0.4f), MaxInstances = 5 };
         Item.value = Sell.Gold(1) + Sell.Silver(50);

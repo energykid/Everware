@@ -20,8 +20,6 @@ public class BloodRubyCharm : EverItem
     public override void SetDefaults()
     {
         Item.DefaultToAccessory();
-        Item.width = 30;
-        Item.height = 32;
         Item.defense = 2;
         Item.rare = 5;
         Item.value = Sell.Gold(1) + Sell.Silver(50);

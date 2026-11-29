@@ -117,8 +117,6 @@ public class MasterLockpick : EverWeaponItem
         Item.DefaultToBasicWeapon(6, 20, DamageClass.Generic);
         Item.UseSound = null;
         Item.value = Sell.Gold(1) + Sell.Silver(35);
-        Item.width = 36;
-        Item.height = 34;
         Item.noMelee = false;
         Item.useTurn = true;
     }

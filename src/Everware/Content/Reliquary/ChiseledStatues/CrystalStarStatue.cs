@@ -37,10 +37,6 @@ public class PowerStar : EverPickupItem
         base.SetDefaults();
         Item.scale = 0f;
     }
-    public override void Update(ref float gravity, ref float maxFallSpeed)
-    {
-
-    }
     float sc = 0f;
     public override bool PreDrawInWorld(SpriteBatch spriteBatch, Color lightColor, Color alphaColor, ref float rotation, ref float scale, int whoAmI)
     {

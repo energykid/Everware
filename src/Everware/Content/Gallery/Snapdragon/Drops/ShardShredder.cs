@@ -26,8 +26,6 @@ public class ShardShredder : EverWeaponItem
         Item.DefaultToBasicWeapon(16, 2, DamageClass.Ranged);
         Item.autoReuse = true;
         Item.useAmmo = AmmoID.Bullet;
-        Item.width = Assets.Textures.Gallery.Snapdragon.Drops.ShardShredder.Asset.Width();
-        Item.height = Assets.Textures.Gallery.Snapdragon.Drops.ShardShredder.Asset.Height();
         Item.value = Sell.Gold(4) + Sell.Silver(75);
         Item.rare = ItemRarityID.Pink;
     }

@@ -15,11 +15,6 @@ public abstract class EverItem : ModItem
     {
         base.SetDefaults();
         Item.rare = Rarity;
-        if (Asset != null)
-        {
-            Item.height = Asset.Width();
-            Item.width = Asset.Height();
-        }
     }
 
     public override void SetStaticDefaults()

@@ -24,8 +24,6 @@ public class HotShot : EverWeaponItem
         Item.DefaultToBasicWeapon(30, 60, DamageClass.Ranged);
         Item.autoReuse = true;
         Item.useAmmo = AmmoID.Bullet;
-        Item.width = Assets.Textures.Hell.HotShot.Asset.Width();
-        Item.height = Assets.Textures.Hell.HotShot.Asset.Height();
         Item.value = Sell.Gold(1) + Sell.Silver(50);
     }
     public int ChargeLevel = 0;
