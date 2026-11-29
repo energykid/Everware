@@ -8,7 +8,7 @@ namespace Everware.Content.Gallery.Sculptor;
 
 public class GenerateFrozenSculptor : ModSystem
 {
-    public override void ModifyWorldGenTasks(List<GenPass> tasks, ref double totalWeight)
+    public override void ModifyWorldGenTasks(List<GenPass> tasks)
     {
         tasks.Add(new PassLegacy("Adding the frozen Sculptor", delegate (GenerationProgress progress, GameConfiguration configuration)
         {

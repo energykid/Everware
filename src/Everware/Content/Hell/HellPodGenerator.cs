@@ -9,7 +9,7 @@ namespace Everware.Content.Hell;
 
 public class HellPodGenerator : ModSystem
 {
-    public override void ModifyWorldGenTasks(List<GenPass> tasks, ref double totalWeight)
+    public override void ModifyWorldGenTasks(List<GenPass> tasks)
     {
         tasks.Add(new PassLegacy("Generating hell pods", delegate (GenerationProgress progress, GameConfiguration configuration)
         {

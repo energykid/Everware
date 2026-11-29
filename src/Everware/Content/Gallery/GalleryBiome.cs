@@ -27,7 +27,7 @@ public class GallerySystem : ModSystem
         }
         base.OnWorldLoad();
     }
-    public override void ModifyWorldGenTasks(List<GenPass> tasks, ref double totalWeight)
+    public override void ModifyWorldGenTasks(List<GenPass> tasks)
     {
         if (Snapdragon.Snapdragon.ShouldLoadForTesting)
         {

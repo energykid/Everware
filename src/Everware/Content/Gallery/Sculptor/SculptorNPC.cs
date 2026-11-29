@@ -78,20 +78,34 @@ public class SculptorNPC : ModNPC
         List<string> key = ["One", "Two", "Three", "Four", "Five", "Six"];
         return Mods.Everware.NPCs.SculptorNPC.Dialogue.Greeting.GetChildText(key[Main.rand.Next(key.Count)]).Value;
     }
-    public override void SetChatButtons(ref string button, ref string button2)
+
+    private sealed class TradeInteraction : NPCInteraction
     {
-        button = Mods.Everware.NPCs.SculptorNPC.Chisel.GetTextValue();
-    }
-    public override void OnChatButtonClicked(bool firstButton, ref string shopName)
-    {
-        if (firstButton)
+        public override bool Condition() => true;
+
+        public override string GetText() => Mods.Everware.NPCs.SculptorNPC.Chisel.GetTextValue();
+
+        public override void Interact()
         {
-            ReliquaryUISystem.OpenTrade(NPC);
-            Focused = true;
-            FocusedPlayer = Main.myPlayer;
-            NPC.netUpdate = true;
+            var npc = TalkNPC;
+
+            if (npc.ModNPC is not SculptorNPC self)
+            {
+                return;
+            }
+
+            ReliquaryUISystem.OpenTrade(npc);
+            self.Focused = true;
+            self.FocusedPlayer = Main.myPlayer;
+            npc.netUpdate = true;
         }
     }
+
+    public override void RegisterChatButtons(NPCInteractionList interactions)
+    {
+        interactions.Prepend(new TradeInteraction());
+    }
+
     public override void SetStaticDefaults()
     {
         base.SetStaticDefaults();

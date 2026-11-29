@@ -166,8 +166,8 @@ public class RebarGlobalTile : GlobalTile
                         for (int k = 0; k < 2; k++)
                         {
                             int ii = Item.NewItem(new EntitySource_TileBreak(i, j), new Rectangle(i * 16, j * 16, 16, 16), new Item(TileLoader.GetItemDropFromTypeAndStyle(type)), true);
-                            Main.item[ii].GetGlobalItem<RebarGlobalItem>().StackabilityTimer = 1f;
-                            Main.item[ii].GetGlobalItem<RebarGlobalItem>().CanBeStacked = false;
+                            Main.item[ii].inner.GetGlobalItem<RebarGlobalItem>().StackabilityTimer = 1f;
+                            Main.item[ii].inner.GetGlobalItem<RebarGlobalItem>().CanBeStacked = false;
 
                             if (Main.netMode == NetmodeID.Server)
                             {
@@ -222,16 +222,16 @@ public class RebarGlobalItem : GlobalItem
         CanBeStacked = reader.ReadBoolean();
         StackabilityTimer = reader.ReadSingle();
     }
-    public override bool CanStackInWorld(Item destination, Item source)
+    public override bool CanStackInWorld(WorldItem destination, WorldItem source)
     {
         if (!CanBeStacked) return false;
         return base.CanStackInWorld(destination, source) && StackabilityTimer == 0f;
     }
-    public override bool CanPickup(Item item, Player player)
+    public override bool CanPickup(WorldItem item, Player player)
     {
         return base.CanPickup(item, player) && StackabilityTimer <= 0.1f;
     }
-    public override void PostDrawInWorld(Item item, SpriteBatch spriteBatch, Color lightColor, Color alphaColor, float rotation, float scale, int whoAmI)
+    public override void PostDrawInWorld(WorldItem item, SpriteBatch spriteBatch, Color lightColor, Color alphaColor, float rotation, float scale, int whoAmI)
     {
         Asset<Texture2D> fr = TextureAssets.Item[item.type];
 
@@ -245,7 +245,7 @@ public class RebarGlobalItem : GlobalItem
                 fr.Frame(), Color.White.MultiplyRGBA(new Color(a, a, a, 0f)), rotation, fr.Size() / 2f, scale * sc, SpriteEffects.None);
         }
     }
-    public override void Update(Item item, ref float gravity, ref float maxFallSpeed)
+    public override void Update(WorldItem item, ref float gravity, ref float maxFallSpeed)
     {
         StackabilityTimer *= 0.85f;
         base.Update(item, ref gravity, ref maxFallSpeed);

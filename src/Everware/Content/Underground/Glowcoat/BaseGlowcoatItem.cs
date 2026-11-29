@@ -31,9 +31,9 @@ public abstract class BaseGlowcoatItem : EverItem
         GlowcoatSystem.AllColors.Add(Color);
     }
 
-    public override void PostDrawInWorld(SpriteBatch spriteBatch, Color lightColor, Color alphaColor, float rotation, float scale, int whoAmI)
+    public override void PostDrawInWorld(WorldItem item, SpriteBatch spriteBatch, Color lightColor, Color alphaColor, float rotation, float scale, int whoAmI)
     {
-        spriteBatch.Draw(GlowAsset.Value, Item.Center - Main.screenPosition, GlowAsset.Frame(), Color.White, rotation, GlowAsset.Frame().Size() / 2, scale, SpriteEffects.None, 0f);
+        spriteBatch.Draw(GlowAsset.Value, item.Center - Main.screenPosition, GlowAsset.Frame(), Color.White, rotation, GlowAsset.Frame().Size() / 2, scale, SpriteEffects.None, 0f);
     }
     public override bool? UseItem(Player player)
     {

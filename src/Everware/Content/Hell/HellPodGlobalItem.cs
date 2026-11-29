@@ -51,13 +51,13 @@ public class HellPodGlobalItem : GlobalItem
         return baseVec;
     }
 
-    public override bool OnPickup(Item item, Player player)
+    public override bool OnPickup(WorldItem item, Player player)
     {
         ShouldHover = false;
         Rare = false;
         return base.OnPickup(item, player);
     }
-    public override void Update(Item item, ref float gravity, ref float maxFallSpeed)
+    public override void Update(WorldItem item, ref float gravity, ref float maxFallSpeed)
     {
         if (ShouldHover)
         {
@@ -94,7 +94,7 @@ public class HellPodGlobalItem : GlobalItem
         base.Update(item, ref gravity, ref maxFallSpeed);
     }
 
-    public override bool PreDrawInWorld(Item item, SpriteBatch spriteBatch, Color lightColor, Color alphaColor, ref float rotation, ref float scale, int whoAmI)
+    public override bool PreDrawInWorld(WorldItem item, SpriteBatch spriteBatch, Color lightColor, Color alphaColor, ref float rotation, ref float scale, int whoAmI)
     {
         Asset<Texture2D> fr = TextureAssets.Item[item.type];
 

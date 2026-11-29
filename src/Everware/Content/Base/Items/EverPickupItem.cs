@@ -13,11 +13,11 @@ public abstract class EverPickupItem : EverItem
         ItemID.Sets.IsAPickup[Type] = true;
         ItemID.Sets.ItemSpawnDecaySpeed[Type] = 4;
     }
-    public override bool CanStackInWorld(Item source)
+    public override bool CanStackInWorld(WorldItem dest, WorldItem source)
     {
         return false;
     }
-    public override bool OnPickup(Player player)
+    public override bool OnPickup(WorldItem item, Player player)
     {
         return false;
     }

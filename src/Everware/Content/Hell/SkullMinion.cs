@@ -18,7 +18,7 @@ class SkullMinion : EverMinion
         base.SetStaticDefaults();
         Main.projPet[Type] = true;
 
-        ProjectileID.Sets.MinionTargettingFeature[Type] = true;
+        ProjectileID.Sets.MinionTargetingFeature[Type] = true;
 
         ProjectileID.Sets.MinionSacrificable[Type] = true;
         ProjectileID.Sets.CultistIsResistantTo[Type] = true;
@@ -140,7 +140,7 @@ class SkullMinion : EverMinion
     public static readonly Asset<Texture2D> TrailTexture = Assets.Textures.Misc.PerlinNoise.Asset;
     public static readonly Asset<Texture2D> MainTexture = Assets.Textures.Hell.SkullMinion.Asset;
     public static readonly Asset<Texture2D> GlowmaskTexture = Assets.Textures.Hell.SkullMinion_Glow.Asset;
-    public override void PostDraw(Color lightColor)
+    public override void PostDraw(Player player, Color lightColor)
     {
         SpriteEffects eff = Projectile.velocity.X < 0 ? SpriteEffects.FlipVertically : SpriteEffects.None;
 

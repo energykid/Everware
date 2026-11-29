@@ -15,7 +15,7 @@ public class KilnOrQuarryGeneration : ModSystem
         TileID.LivingWood,
         TileID.LeafBlock
     };
-    public override void ModifyWorldGenTasks(List<GenPass> tasks, ref double totalWeight)
+    public override void ModifyWorldGenTasks(List<GenPass> tasks)
     {
         tasks.Add(new PassLegacy("Generating an abandoned processing site", delegate (GenerationProgress progress, GameConfiguration configuration)
         {
