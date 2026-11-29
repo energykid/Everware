@@ -123,7 +123,7 @@ public class KilnstoneSetBonus : ModPlayer
                 Sound.Position = Player.Center;
                 Sound.Pitch = UseSpeedMult * 4f;
                 Sound.Volume = UseSpeedMult * 0.5f;
-                bool b = kilnstoneSetBonus && !Main.gameInactive;
+                bool b = kilnstoneSetBonus && FocusHelper.IsSelectedApplication;
                 if (!b) soundIsPlaying = false;
                 return b;
             });
