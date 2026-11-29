@@ -333,7 +333,7 @@ public class GreatGargoyleHoldout : EverHoldoutProjectile
         Projectile.netUpdate = true;
         base.NetOnHitEnemy(npc);
     }
-    public override bool PreDraw(ref Color lightColor)
+    public override bool PreDraw(Player player, ref Color lightColor)
     {
         var pixel = Assets.Textures.Misc.SinglePixel.Asset;
 

@@ -250,7 +250,7 @@ public class DichromaticSkullFlame : EverProjectile
     [ModSystemHooks.PostDrawTiles]
     public void DrawFireLayer()
     {
-        var flameTarget = ScreenspaceTargetPool.Shared.Rent(
+        var flameTarget = ScreenspaceTargetProvider.Shared.Create(
             Main.instance.GraphicsDevice,
             (Width, Height) => (Width / 2, Height / 2)
         );
@@ -467,7 +467,7 @@ public class DichromaticSkullWater : EverProjectile
         Projectile.localNPCHitCooldown = 50;
         Projectile.penetrate = -1;
     }
-    public override bool PreDraw(ref Color lightColor)
+    public override bool PreDraw(Player player, ref Color lightColor)
     {
         Vector2 pos = Projectile.Center - Main.screenPosition;
 

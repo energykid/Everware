@@ -179,7 +179,7 @@ public class ShardShredderProj : EverHoldoutProjectile
     {
         return Owner.MountedCenter + (new Vector2(10, (12 * Owner.direction)).RotatedBy(Rotation));
     }
-    public override bool PreDraw(ref Color lightColor)
+    public override bool PreDraw(Player player, ref Color lightColor)
     {
         var MainAsset = Assets.Textures.Gallery.Snapdragon.Drops.ShardShredderProj.Asset;
         var GlowAsset = Assets.Textures.Gallery.Snapdragon.Drops.ShardShredder_Glow.Asset;

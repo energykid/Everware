@@ -160,7 +160,7 @@ class SkullMinion : EverMinion
         SpriteEffectRendering.DrawSprite(MainTexture.Value, Projectile.Center - Main.screenPosition, frame, Color.Lerp(lightColor, Color.White, 0.2f).MultiplyRGBA(new(Projectile.Opacity, Projectile.Opacity, Projectile.Opacity, Projectile.Opacity)), Projectile.rotation, orig, new(Projectile.scale), eff);
         SpriteEffectRendering.DrawSprite(GlowmaskTexture.Value, Projectile.Center - Main.screenPosition, frame, Color.White.MultiplyRGBA(new(Projectile.Opacity, Projectile.Opacity, Projectile.Opacity, Projectile.Opacity)), Projectile.rotation, orig, new(Projectile.scale), eff);
     }
-    public override bool PreDraw(ref Color lightColor)
+    public override bool PreDraw(Player player, ref Color lightColor)
     {
         List<Vector2> vec2s = [];
         List<Color> cols = [];

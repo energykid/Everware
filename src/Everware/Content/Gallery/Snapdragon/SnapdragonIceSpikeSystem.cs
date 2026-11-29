@@ -103,7 +103,7 @@ public class SnapdragonIceSpikeSystem : ModSystem
         Vector2 scrP = (Main.screenLastPosition - Main.screenPosition);
         scrP = new Vector2((float)Math.Floor(scrP.X / 2) * 2, (float)Math.Floor(scrP.Y / 2) * 2);
 
-        var spikeTarget = ScreenspaceTargetPool.Shared.Rent(
+        var spikeTarget = ScreenspaceTargetProvider.Shared.Create(
             Main.instance.GraphicsDevice,
             (width, height) => (2000, 2000)
         );

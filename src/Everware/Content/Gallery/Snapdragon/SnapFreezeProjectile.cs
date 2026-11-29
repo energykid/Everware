@@ -67,7 +67,7 @@ public class SnapFreezeProjectile : EverProjectile
 
         base.AI();
     }
-    public override bool PreDraw(ref Color lightColor)
+    public override bool PreDraw(Player player, ref Color lightColor)
     {
         var asset = Assets.Textures.Gallery.Snapdragon.SnapFreezeProjectile.Asset;
 

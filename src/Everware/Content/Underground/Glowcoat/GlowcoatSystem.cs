@@ -84,7 +84,7 @@ public class GlowcoatSystem : ModSystem
             {
                 Main.spriteBatch.End(out var sb);
                 
-                var target = ScreenspaceTargetPool.Shared.Rent(Main.graphics.GraphicsDevice,
+                var target = ScreenspaceTargetProvider.Shared.Create(Main.graphics.GraphicsDevice,
                     Main.instance.tileTarget.Width, Main.instance.tileTarget.Height);
 
                 Color color = AllColors[ki];

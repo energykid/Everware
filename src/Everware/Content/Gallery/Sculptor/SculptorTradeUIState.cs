@@ -498,7 +498,7 @@ public class SculptorStatueSlot : UIElement
 
         if (inv2 != null && inv != null && inv.type != ItemID.None)
         {
-            var chiselTarget = ScreenspaceTargetPool.Shared.Rent(
+            var chiselTarget = ScreenspaceTargetProvider.Shared.Create(
                 Main.instance.GraphicsDevice,
                 (width, height) => (200, 200)
             );

@@ -107,7 +107,7 @@ public class ManaSpike : EverProjectile
     {
         behindNPCsAndTiles.Add(index);
     }
-    public override bool PreDraw(ref Color lightColor)
+    public override bool PreDraw(Player player, ref Color lightColor)
     {
         Asset<Texture2D> rayTexture = Assets.Textures.Misc.LightRay.Asset;
         Asset<Texture2D> spikeTexture = Assets.Textures.MiscWeapons.ManaSpike.Asset;

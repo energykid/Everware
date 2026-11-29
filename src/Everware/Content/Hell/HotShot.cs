@@ -236,7 +236,7 @@ public class HotShotHoldout : EverHoldoutProjectile
         }
     }
 
-    public override bool PreDraw(ref Color lightColor)
+    public override bool PreDraw(Player player, ref Color lightColor)
     {
         Effects = Owner.direction == -1 ? SpriteEffects.FlipVertically : SpriteEffects.None;
         Origin = Owner.direction == -1 ? new Vector2(7, 22 - 16) : new Vector2(7, 16);

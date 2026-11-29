@@ -91,10 +91,8 @@ namespace Everware.Common.Systems
         {
             orig(self);
 
-            var pixTarget = ScreenspaceTargetPool.Shared.Rent(Main.graphics.GraphicsDevice,
-                Main.screenWidth / 2, Main.screenHeight / 2);
-            var addPixTarget = ScreenspaceTargetPool.Shared.Rent(Main.graphics.GraphicsDevice,
-                Main.screenWidth / 2, Main.screenHeight / 2);
+            var pixTarget = ScreenspaceTargetProvider.Shared.Create(Main.graphics.GraphicsDevice, (width, height) => (width / 2, height / 2));
+            var addPixTarget = ScreenspaceTargetProvider.Shared.Create(Main.graphics.GraphicsDevice, (width, height) => (width / 2, height / 2));
 
             Main.spriteBatch.Begin(SpriteSortMode.Immediate, BlendState.AlphaBlend, Main.DefaultSamplerState, null, Main.Rasterizer, null);
 

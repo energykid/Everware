@@ -49,7 +49,7 @@ public class CthulhuBloodProjectile : EverProjectile
         Projectile.velocity = oldVelocity * 0.2f;
         return false;
     }
-    public override bool PreDraw(ref Color lightColor)
+    public override bool PreDraw(Player player, ref Color lightColor)
     {
         var asset = Assets.Textures.EyeOfCthulhu.CthulhuBloodProjectile.Asset;
 

@@ -27,7 +27,7 @@ public static class DrawingUtils
         fr.Width += padding;
         fr.Height += padding;
 
-        var glowTarget = ScreenspaceTargetPool.Shared.Rent(
+        var glowTarget = ScreenspaceTargetProvider.Shared.Create(
             Main.instance.GraphicsDevice,
             (Width, Height) => (fr.Width, fr.Height)
         );

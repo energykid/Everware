@@ -127,7 +127,7 @@ public class MagmaticExplosion : EverProjectile
         behindNPCs.Add(index);
         base.DrawBehind(index, behindNPCsAndTiles, behindNPCs, behindProjectiles, overPlayers, overWiresUI);
     }
-    public override bool PreDraw(ref Color lightColor)
+    public override bool PreDraw(Player player, ref Color lightColor)
     {
         var FlamePierceIn = Assets.Textures.Underground.DeepCaveLoot.FlamePierceIn.Asset;
         var FlamePierceOut = Assets.Textures.Underground.DeepCaveLoot.FlamePierceOut.Asset;

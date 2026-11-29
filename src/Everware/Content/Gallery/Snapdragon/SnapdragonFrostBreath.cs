@@ -29,7 +29,7 @@ public class SnapdragonFrostBreath : EverProjectile
         Projectile.scale = MathHelper.Lerp(Projectile.scale, 2f, 0.05f);
         Projectile.ai[0] = MathHelper.Lerp(Projectile.ai[0], 9.9f, 0.05f);
     }
-    public override bool PreDraw(ref Color lightColor)
+    public override bool PreDraw(Player player, ref Color lightColor)
     {
         Asset<Texture2D> MainTexture = Assets.Textures.Gallery.Snapdragon.SnapdragonFrostBreath.Asset;
 

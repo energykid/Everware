@@ -525,7 +525,7 @@ public sealed class TileCluster : EverProjectile
 
         var transform = Matrix.CreateTranslation(new Vector3(new Vector2(200), 0f));
 
-        var rt = RenderTargetPool.Shared.Rent(Main.graphics.GraphicsDevice, 400, 400);
+        var rt = RenderTargetProvider.Shared.Create(Main.graphics.GraphicsDevice, 400, 400);
 
         sb.End(out var ss);
         using (rt.Scope(clearColor: Color.Transparent))

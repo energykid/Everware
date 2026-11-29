@@ -141,7 +141,7 @@ public class PyrocleaverProjectile : EverProjectile
         behindNPCsAndTiles.Add(index);
     }
     float SlashOpacity = 0f;
-    public override bool PreDraw(ref Color lightColor)
+    public override bool PreDraw(Player player, ref Color lightColor)
     {
         var asset = Assets.Textures.Hell.Pyrocleavers.Asset;
         var asset2 = Assets.Textures.Hell.Pyrocleavers_Glow.Asset;
@@ -217,7 +217,7 @@ public class FloorIsLava : EverProjectile
     {
         return false;
     }
-    public override bool PreDraw(ref Color lightColor)
+    public override bool PreDraw(Player player, ref Color lightColor)
     {
         var asset = Assets.Textures.Hell.FloorIsLava.Asset;
 

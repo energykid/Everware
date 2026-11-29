@@ -61,7 +61,7 @@ public class BloodRubyExplosion : EverProjectile
         if (Projectile.ai[1] > 6) Projectile.Kill();
         if (Projectile.ai[1] > 1.5) Projectile.damage = 0;
     }
-    public override bool PreDraw(ref Color lightColor)
+    public override bool PreDraw(Player player, ref Color lightColor)
     {
         var asset = Assets.Textures.Hell.BloodRubyExplosion.Asset;
         var frame = asset.Frame(1, 6, 0, (int)Math.Floor(Projectile.ai[1]));

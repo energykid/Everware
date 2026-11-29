@@ -262,7 +262,7 @@ public class KilnpostHoldout : EverHoldoutProjectile
         Spin += Owner.direction * spinSpeed;
     }
     public static readonly Asset<Texture2D> BrokenAsset = Assets.Textures.Kiln.Kilnpost_Broken.Asset;
-    public override bool PreDraw(ref Color lightColor)
+    public override bool PreDraw(Player player, ref Color lightColor)
     {
         if (RecoveryAmount < 1f)
             Main.EntitySpriteDraw(BrokenAsset.Value, Owner.MountedCenter + Offset + new Vector2(0, Owner.gfxOffY) - Main.screenPosition, BrokenAsset.Frame(), lightColor, Projectile.rotation, Origin, Scale, Effects);
