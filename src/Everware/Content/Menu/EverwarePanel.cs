@@ -1,5 +1,4 @@
-﻿using Daybreak.Common.Features.ModPanel;
-using Everware.Utils;
+﻿using Everware.Utils;
 using System.Collections.Generic;
 using Terraria.GameContent.UI.Elements;
 using Terraria.UI;
