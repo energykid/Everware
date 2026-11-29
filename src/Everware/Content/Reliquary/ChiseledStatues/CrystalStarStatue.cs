@@ -25,12 +25,12 @@ public class CrystalStarStatue : EverStatueTile
 public class PowerStar : EverPickupItem
 {
     public override string Texture => "Everware/Assets/Textures/Reliquary/ChiseledStatues/PowerStar";
-    public override bool OnPickup(Player player)
+    public override bool OnPickup(WorldItem item, Player player)
     {
         player.AddBuff(ModContent.BuffType<PowerManaBuff>(), 300);
         SoundEngine.PlaySound(SoundID.Grab, player.Center);
         SoundEngine.PlaySound(SoundID.DD2_WitherBeastAuraPulse.WithPitchOffset(1f), player.Center);
-        return base.OnPickup(player);
+        return base.OnPickup(item, player);
     }
     public override void SetDefaults()
     {
