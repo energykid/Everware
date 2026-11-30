@@ -3,6 +3,14 @@ float2 pixelateCoords(float2 coords, float2 pixelGridSize)
     return float2(floor(coords.x * pixelGridSize.x) / pixelGridSize.x, floor(coords.y * pixelGridSize.y) / pixelGridSize.y);
 }
 
+bool dither(float2 coords, float2 pixelGridSize)
+{
+    float x = floor(coords.x * pixelGridSize.x);
+    float y = floor(coords.y * pixelGridSize.y);
+
+    return (x % 2 == y % 2);
+}
+
 float vignetteMult(float2 coords)
 {
     float lr = lerp(0.0, 1.0, coords.x * 2.0);
@@ -17,6 +25,11 @@ float vignetteMult(float2 coords)
     lr2 = lerp(lr2, 1.0, lr2);
     
     return lr * lr2;
+}
+
+float avg(float3 base)
+{
+    return (base.r + base.g + base.b) / 3.0;
 }
 
 float2 rotated(float2 base, float rotation)
@@ -60,6 +73,16 @@ float2 noise(float2 pos, float2 seeds)
 }
 
 float skewLerp(float time, float start, float end, float pointA, float pointB, float defaultValue)
+{
+    if (time >= start && time <= end)
+    {
+        return lerp(pointA, pointB, (time - start) / (end - start));
+    }
+    return defaultValue;
+}
+
+
+float skewLerp(float time, float start, float end, float4 pointA, float4 pointB, float4 defaultValue)
 {
     if (time >= start && time <= end)
     {

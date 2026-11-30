@@ -1,5 +1,4 @@
 ﻿using Everware.Content.EyeOfCthulhuRework;
-using Everware.Content.Gallery.Snapdragon;
 using Terraria.ID;
 using Terraria.Localization;
 
@@ -30,43 +29,49 @@ public class EverMusicSystem : ModSystem
 
     public override void Load()
     {
-        On_Main.UpdateAudio_DecideOnNewMusic += DecideBossMusic;
+        if (Main.netMode != NetmodeID.Server)
+            On_Main.UpdateAudio_DecideOnNewMusic += DecideBossMusic;
     }
 
     private void DecideBossMusic(On_Main.orig_UpdateAudio_DecideOnNewMusic orig, Main self)
     {
         orig(self);
 
-        if (!Main.gameMenu && EyeOfCthulhu.ReworkEnabled)
+        if (!Main.gameMenu)
         {
-            if (NPC.CountNPCS(NPCID.EyeofCthulhu) > 0)
+            if (EyeOfCthulhu.ReworkEnabled)
             {
-                if (Main.npc[NPC.FindFirstNPC(NPCID.EyeofCthulhu)].GetGlobalNPC<EyeOfCthulhu>().MusicEnabled)
+                if (NPC.CountNPCS(NPCID.EyeofCthulhu) > 0)
                 {
-                    Main.newMusic = Assets.Sounds.Music.EyeOfCthulhu.Slot;
-                    Main.musicFade[Main.newMusic] = 1;
+                    if (Main.npc[NPC.FindFirstNPC(NPCID.EyeofCthulhu)].GetGlobalNPC<EyeOfCthulhu>().MusicEnabled)
+                    {
+                        Main.newMusic = Assets.Sounds.Music.EyeOfCthulhu.Slot;
+                        Main.musicFade[Main.newMusic] = 1;
+                    }
+                    else
+                    {
+                        Main.newMusic = Assets.Sounds.Music.Silence.Slot;
+                    }
                 }
                 else
                 {
-                    Main.newMusic = Assets.Sounds.Music.Silence.Slot;
+                    MusicLoader.GetMusic(ModImpl.Instance, "Assets/Sounds/Music/EyeOfCthulhu").SetVariable("Pitch", 0f);
                 }
-            }
-            else
-            {
-                MusicLoader.GetMusic(Everware.Instance, "Assets/Sounds/Music/EyeOfCthulhu").SetVariable("Pitch", 0f);
-            }
-            if (NPC.CountNPCS(ModContent.NPCType<Snapdragon>()) > 0)
-            {
-                if ((Main.npc[NPC.FindFirstNPC(ModContent.NPCType<Snapdragon>())].ModNPC as Snapdragon).NumSpineSegmentsActive >= 22)
+                /*
+                if (NPC.CountNPCS(ModContent.NPCType<Snapdragon>()) > 0)
                 {
-                    Main.newMusic = Assets.Sounds.Music.Snapdragon.Slot;
-                    Main.musicFade[Main.newMusic] = 1;
+                    if ((Main.npc[NPC.FindFirstNPC(ModContent.NPCType<Snapdragon>())].ModNPC as Snapdragon).NumSpineSegmentsActive >= 22)
+                    {
+                        Main.newMusic = Assets.Sounds.Music.Snapdragon.Slot;
+                        Main.musicFade[Main.newMusic] = 1;
+                    }
+                    else
+                    {
+                        Main.newMusic = Assets.Sounds.Music.Silence.Slot;
+                        Main.musicFade[Main.newMusic] = 1;
+                    }
                 }
-                else
-                {
-                    Main.newMusic = Assets.Sounds.Music.Silence.Slot;
-                    Main.musicFade[Main.newMusic] = 1;
-                }
+                */
             }
         }
     }

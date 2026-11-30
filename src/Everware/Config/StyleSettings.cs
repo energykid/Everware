@@ -1,4 +1,6 @@
-﻿using Terraria.ID;
+﻿using Newtonsoft.Json;
+using System.ComponentModel;
+using Terraria.ID;
 using Terraria.ModLoader.Config;
 using Terraria.ModLoader.Config.UI;
 using Terraria.UI;
@@ -8,30 +10,32 @@ namespace Everware.Config;
 
 public class StyleSettings : ModConfig
 {
+    #region Non-Config Values
+    public static StyleSettings Instance => ModContent.GetInstance<StyleSettings>();
+
     public override ConfigScope Mode => ConfigScope.ServerSide;
     public override string LocalizationCategory => "ConfigKeys";
+    #endregion
 
     // Boss Style
+    [ReloadRequired]
+    [DefaultValue(true)]
     [BackgroundColor(98, 155, 255)]
     [CustomModConfigItem(typeof(StyleElement))]
     public bool eocEnabled = true;
-    public static bool EoCEnabled = true;
 
-    public StyleSettings()
-    {
-        eocEnabled = false;
-        EoCEnabled = false;
-    }
+    [JsonIgnore]
+    public static bool EoCEnabled => Instance.eocEnabled;
 
-    public override void OnChanged()
-    {
-        EoCEnabled = eocEnabled;
-    }
+    // Item Set Style
+    [ReloadRequired]
+    [DefaultValue(true)]
+    [BackgroundColor(98, 155, 255)]
+    [CustomModConfigItem(typeof(StyleElement))]
+    public bool meteorSetEnabled = true;
 
-    public override void OnLoaded()
-    {
-        EoCEnabled = eocEnabled = true;
-    }
+    [JsonIgnore]
+    public static bool MeteorSetEnabled => Instance.meteorSetEnabled;
 }
 
 class StyleElement : ConfigElement<bool>
@@ -66,7 +70,7 @@ class StyleElement : ConfigElement<bool>
         CalculatedStyle dimensions = GetDimensions();
         float b = MathHelper.Lerp(1f, 0f, BlueberryUIThing);
 
-        string EVWString = Everware.Instance.DisplayNameClean;
+        string EVWString = ModImpl.Instance.DisplayNameClean;
 
         ChatManager.DrawColorCodedStringWithShadow(spriteBatch, FontAssets.ItemStack.Value, Value ? EVWString : Mods.Everware.ConfigKeys.StyleSettings.Unchanged.GetTextValue(), new Vector2(dimensions.X + dimensions.Width - 60f - x + (BlueberryUIThing * 20f), dimensions.Y + 8f), Color.White.MultiplyRGBA(new(b, b, b, b)), 0f, Vector2.Zero, new Vector2(0.8f), spread: 2f - (BlueberryUIThing * 2f));
         Rectangle sourceRectangle = tex.Frame();

@@ -294,7 +294,7 @@ Items: {
 		/* Tooltip:
 			'''
 			Allows parrying projectiles using melee weapons
-			Upon successful parry, gain +20% melee speed
+			On successful parry, gain melee speed
 			10 second cooldown
 			''' */
 	}
@@ -314,7 +314,7 @@ Items: {
 		/* Tooltip:
 			'''
 			Hold UP to gradually summon clusters from the ground
-			Attacking will unleash them towards your cursor
+			Attacking unleashes them towards your cursor
 			''' */
 	}
 
@@ -361,6 +361,41 @@ Items: {
 			Attack 3 times to refresh
 			''' */
 	}
+
+	MeteorBoots: {
+		// DisplayName: Meteor Boots
+		// Tooltip: ""
+	}
+
+	MeteorHelmet: {
+		// DisplayName: Meteor Helmet
+		// Tooltip: ""
+		/* SetBonus:
+			'''
+			Transform your mount into a powerful Meteor Cruiser with a dash
+			Hold DOWN to use your usual mount, if one is equipped
+			''' */
+	}
+
+	MeteorJacket: {
+		// DisplayName: Meteor Jacket
+		// Tooltip: ""
+	}
+
+	CruiserKeys: {
+		// DisplayName: Cruiser Keys
+		// Tooltip: ""
+	}
+
+	MeteorHamaxe: {
+		// DisplayName: Meteor Hamaxe
+		// Tooltip: ""
+	}
+
+	Hungrimoire: {
+		// DisplayName: Hungrimoire
+		// Tooltip: Conjure a wave of teeth from the ground
+	}
 }
 
 Biomes: {
@@ -377,6 +412,11 @@ Biomes: {
 	TheGallery: {
 		// DisplayName: Gallery
 		// TownNPCDialogueName: the Gallery
+	}
+
+	MeteorBiome: {
+		// DisplayName: Meteor
+		// TownNPCDialogueName: the Meteor
 	}
 }
 
@@ -406,6 +446,10 @@ Projectiles: {
 	// DichromaticSkullFlame.DisplayName: Mania
 	// DichromaticSkullWater.DisplayName: Bubble
 	// TileCluster.DisplayName: Cluster
+	// CosmoebaExplosion.DisplayName: Cosmoeba
+	// HungrimoireTeeth.DisplayName: Hungrimoire Teeth
+	// HungrimoireToothSpawner.DisplayName: Hungrimoire Tooth Spawner
+	// MeteorHeadExplosion.DisplayName: Meteor Head Explosion
 }
 
 Buffs: {
@@ -443,6 +487,16 @@ Buffs: {
 		// DisplayName: Parry Cooldown
 		// Description: You briefly cannot parry
 	}
+
+	MeteorCruiserBuff: {
+		// DisplayName: Meteor Cruiser Buff
+		// Description: Mods.Everware.Buffs.MeteorCruiserBuff.Description
+	}
+
+	CruiserBuff: {
+		// DisplayName: Cruiser Buff
+		// Description: Mods.Everware.Buffs.CruiserBuff.Description
+	}
 }
 
 MusicText: {
@@ -470,8 +524,13 @@ ConfigKeys: {
 Configs: {
 	StyleSettings: {
 		eocEnabled: {
-			// Label: Eye of Cthulhu Behavior
-			// Tooltip: Choose between Vanilla or Everware behavior styles for the Eye of Cthulhu.
+			// Label: Eye of Cthulhu
+			// Tooltip: Choose between styles for the Eye of Cthulhu's boss fight.
+		}
+
+		meteorSetEnabled: {
+			// Label: Meteor Set
+			// Tooltip: Choose between styles for the Meteor set.
 		}
 	}
 }
@@ -575,6 +634,10 @@ NPCs: {
 			// Princess_LovesNPC: I like {NPCName}.
 		}
 	}
+
+	// Cosmoeba.DisplayName: Cosmoeba
+	// SpectralSnail.DisplayName: Spectral Snail
+	// Starantula.DisplayName: Starantula
 }
 
 // DeathReason.SnapdragonIce: experienced absolute zero.
@@ -587,5 +650,13 @@ Tiles: {
 }
 
 // ConfigCategory.StyleSettings.Description: Style Settings
-// Bestiary.Sculptor: An old, wisened artist from a time long before yours. Years of cryostasis made his skin pale, but no cold can dull his passion for his craft!
+
+Bestiary: {
+	// Sculptor: An old, wisened artist from a time long before yours. Years of cryostasis made his skin pale, but no cold can dull his passion for his craft!
+	// Cosmoeba: These skittish creatures feed off the magic stone found near meteors. They are usually docile, but if threatened they will go to extreme lengths to defend their colony.
+	// SpectralSnail: Plasma snails come in multiple varieties. These ones can be found feeding on cosmic radiation near foreign objects from space. This radiation, while harmless to you, grants these snails the ability to phase out of tangibility when threatened.
+	// Starantula: These solitary spiders hide beneath the surface of Meteor impact zones. If their position is disturbed, they will relocate, and if threatened, they will use their surroundings to retaliate.
+}
+
+// MeteorLandingGen: A meteor has crash-landed in your world!
 // KilnQuarryGen: Generating an abandoned processing site

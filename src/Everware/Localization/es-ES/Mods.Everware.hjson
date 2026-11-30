@@ -362,6 +362,41 @@ Items: {
 			Attack 3 times to refresh
 			''' */
 	}
+
+	MeteorBoots: {
+		// DisplayName: Meteor Boots
+		// Tooltip: ""
+	}
+
+	MeteorHelmet: {
+		// DisplayName: Meteor Helmet
+		// Tooltip: ""
+		/* SetBonus:
+			'''
+			Transform your mount into a powerful Meteor Cruiser with a dash
+			Hold DOWN to use your usual mount, if one is equipped
+			''' */
+	}
+
+	MeteorJacket: {
+		// DisplayName: Meteor Jacket
+		// Tooltip: ""
+	}
+
+	CruiserKeys: {
+		// DisplayName: Cruiser Keys
+		// Tooltip: ""
+	}
+
+	MeteorHamaxe: {
+		// DisplayName: Meteor Hamaxe
+		// Tooltip: ""
+	}
+
+	Hungrimoire: {
+		// DisplayName: Hungrimoire
+		// Tooltip: Conjure a wave of teeth from the ground
+	}
 }
 
 Biomes: {
@@ -378,6 +413,11 @@ Biomes: {
 	TheGallery: {
 		DisplayName: Galería
 		TownNPCDialogueName: la Galería
+	}
+
+	MeteorBiome: {
+		// DisplayName: Meteor
+		// TownNPCDialogueName: the Meteor
 	}
 }
 
@@ -407,6 +447,10 @@ Projectiles: {
 	DichromaticSkullFlame.DisplayName: Llamas de la Calavera Dicromática
 	DichromaticSkullWater.DisplayName: Agua de la Calavera Dicromática
 	TileCluster.DisplayName: Trozo de Bloques
+	// CosmoebaExplosion.DisplayName: Cosmoeba
+	// HungrimoireTeeth.DisplayName: Hungrimoire Teeth
+	// HungrimoireToothSpawner.DisplayName: Hungrimoire Tooth Spawner
+	// MeteorHeadExplosion.DisplayName: Meteor Head Explosion
 }
 
 Buffs: {
@@ -444,6 +488,16 @@ Buffs: {
 		DisplayName: Enfríamiento del Bloqueo
 		Description: No puedes bloquear otra vez por un corto tiempo
 	}
+
+	MeteorCruiserBuff: {
+		// DisplayName: Meteor Cruiser Buff
+		// Description: Mods.Everware.Buffs.MeteorCruiserBuff.Description
+	}
+
+	CruiserBuff: {
+		// DisplayName: Cruiser Buff
+		// Description: Mods.Everware.Buffs.CruiserBuff.Description
+	}
 }
 
 MusicText: {
@@ -473,6 +527,11 @@ Configs: {
 		eocEnabled: {
 			Label: Comportamiento del Ojo de Cthulhu
 			Tooltip: Elige entre el compartamiento Vanilla o de Everware del Ojo de Cthulhu.
+		}
+
+		meteorSetEnabled: {
+			// Label: Meteor Set
+			// Tooltip: Choose between styles for the Meteor set.
 		}
 	}
 }
@@ -576,6 +635,10 @@ NPCs: {
 			Princess_LovesNPC: Me agrada {NPCName}.
 		}
 	}
+
+	// Cosmoeba.DisplayName: Cosmoeba
+	// SpectralSnail.DisplayName: Spectral Snail
+	// Starantula.DisplayName: Starantula
 }
 
 DeathReason.SnapdragonIce: experimentó el cero absoluto.
@@ -588,5 +651,13 @@ Tiles: {
 }
 
 ConfigCategory.StyleSettings.Description: Configuración de Estilo
-// Bestiary.Sculptor: An old, wisened artist from a time long before yours. Years of cryostasis made his skin pale, but no cold can dull his passion for his craft!
+
+Bestiary: {
+	// Sculptor: An old, wisened artist from a time long before yours. Years of cryostasis made his skin pale, but no cold can dull his passion for his craft!
+	// Cosmoeba: These skittish creatures feed off the magic stone found near meteors. They are usually docile, but if threatened they will go to extreme lengths to defend their colony.
+	// SpectralSnail: Plasma snails come in multiple varieties. These ones can be found feeding on cosmic radiation near foreign objects from space. This radiation, while harmless to you, grants these snails the ability to phase out of tangibility when threatened.
+	// Starantula: These solitary spiders hide beneath the surface of Meteor impact zones. If their position is disturbed, they will relocate, and if threatened, they will use their surroundings to retaliate.
+}
+
+// MeteorLandingGen: A meteor has crash-landed in your world!
 // KilnQuarryGen: Generating an abandoned processing site

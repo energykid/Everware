@@ -79,6 +79,10 @@ public class ScreenEffects : ModSystem
     {
         screenShakes.Add(new ScreenShakeMultiplier(position, strength, multiplier));
     }
+    public static void AddScreenShake(Vector2 position, float strength, float multiplier, float dist)
+    {
+        screenShakes.Add(new ScreenShakeMultiplier(position, strength, multiplier, dist));
+    }
     public static Asset<Texture2D> ScreenDarkeningTexture => ModContent.Request<Texture2D>("Everware/Textures/ScreenDarkening");
     public override void PostDrawTiles()
     {
@@ -98,11 +102,16 @@ public class ScreenEffectsPlayer : ModPlayer
     {
         screenZoom = MathHelper.Lerp(screenZoom, 0f, 0.1f);
     }
+
+    public override void PostUpdate()
+    {
+        if (shouldScreenPositionDecrement) screenPositionIncrement = MathHelper.Lerp(screenPositionIncrement, 0f, 0.03f);
+        shouldScreenPositionDecrement = true;
+    }
+
     public override void ModifyScreenPosition()
     {
         screenDim = MathHelper.Lerp(screenDim, 0f, 0.1f);
-        if (shouldScreenPositionDecrement) screenPositionIncrement = MathHelper.Lerp(screenPositionIncrement, 0f, 0.03f);
-        shouldScreenPositionDecrement = true;
 
         screenTime += 1 + (screenShake);
 

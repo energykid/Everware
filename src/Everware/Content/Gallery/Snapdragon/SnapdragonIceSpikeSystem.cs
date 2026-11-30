@@ -112,7 +112,7 @@ public class SnapdragonIceSpikeSystem : ModSystem
 
         using (spikeTarget.Scope(clearColor: Color.Transparent))
         {
-            Main.spriteBatch.Begin(SpriteSortMode.Deferred, Main._multiplyBlendState, Main.DefaultSamplerState, null, null, null, Main.GameViewMatrix.TransformationMatrix);
+            Main.spriteBatch.Begin(sb);
 
             if (AllTriangles.Count > 1)
             {
