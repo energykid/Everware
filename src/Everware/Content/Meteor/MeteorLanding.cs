@@ -151,7 +151,7 @@ public static class MeteorLanding
         }
     }
 
-    private static void DrawSurfaceBG_BackMountainsStep1(On_Main.orig_DrawSurfaceBG_BackMountainsStep1 orig, Main self, double backgroundTopMagicNumber, float bgGlobalScaleMultiplier, int pushBGTopHack)
+    private static void DrawSurfaceBG_BackMountainsStep1(On_Main.orig_DrawSurfaceBG_BackMountainsStep1 orig, Main self, float backgroundTopMagicNumber, float bgGlobalScaleMultiplier, int pushBgTopHack)
     {
         const float brightness = 0.35f;
 
@@ -165,7 +165,7 @@ public static class MeteorLanding
 
         using var _ = Main.ColorOfSurfaceBackgroundsBase.Override(lightColor);
 
-        orig(self, backgroundTopMagicNumber, bgGlobalScaleMultiplier, pushBGTopHack);
+        orig(self, backgroundTopMagicNumber, bgGlobalScaleMultiplier, pushBgTopHack);
 
         DrawSparkles(Main.spriteBatch, sparkles_far);
     }
@@ -230,9 +230,9 @@ public static class MeteorLanding
         return MathF.Pow(interpolator, 2.3f);
     }
 
-    private static void DrawSurfaceBG(On_Main.orig_DrawSurfaceBG orig, Main self)
+    private static void DrawSurfaceBG(On_Main.orig_DrawSurfaceBG orig, Main self, SpriteBatchBeginner parentSpriteBatchBeginner, float? verticalParallaxOverride)
     {
-        orig(self);
+        orig(self, parentSpriteBatchBeginner, verticalParallaxOverride);
 
         var sb = Main.spriteBatch;
 

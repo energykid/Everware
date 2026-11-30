@@ -77,7 +77,7 @@ public class GlowcoatSystem : ModSystem
         }
     }
 
-    private void On_Main_DrawTiles(On_Main.orig_DrawTiles orig, Main self, bool solidLayer, bool forRenderTargets, bool intoRenderTargets, int waterStyleOverride)
+    private void On_Main_DrawTiles(On_Main.orig_DrawTiles orig, Main self, bool solidLayer, bool intoRenderTargets, int waterStyleOverride)
     {
         if (!solidLayer)
         {
@@ -85,8 +85,8 @@ public class GlowcoatSystem : ModSystem
             {
                 Main.spriteBatch.End(out var sb);
                 
-                var target = ScreenspaceTargetProvider.Shared.Create(Main.graphics.GraphicsDevice,
-                    Main.instance.tileTarget.Width, Main.instance.tileTarget.Height);
+                var target = ScreenspaceTargetProvider.Shared.Create(Main.graphics.GraphicsDevice, (w, h) =>
+                    (Main.tileTarget._target.Width, Main.tileTarget._target.Height));
 
                 Color color = AllColors[ki];
                 using (target.Scope(clearColor: Color.Transparent))
@@ -127,7 +127,7 @@ public class GlowcoatSystem : ModSystem
                                     if (asset != null)
                                         DrawingUtils.DrawSlopedTile(Main.spriteBatch, asset, a.X, a.Y, Color.White, new Vector2(8, 8) + DrawingUtils.TileOffset());
                                     else
-                                        Main.instance.TilesRenderer.DrawSingleTile(new(), true, 0, Main.screenPosition,
+                                        Main.instance.TilesRenderer.DrawSingleTile(Main.screenPosition,
                                         DrawingUtils.TileOffset() +
                                         new Vector2(1, 0).RotatedBy(MathHelper.PiOver2 * ii), a.X, a.Y);
                                 }
@@ -176,7 +176,7 @@ public class GlowcoatSystem : ModSystem
                                 if (asset != null)
                                     DrawingUtils.DrawSlopedTile(Main.spriteBatch, asset, a.X, a.Y, Color.White, new Vector2(8, 8) + DrawingUtils.TileOffset() + new Vector2(2, 0).RotatedBy(MathHelper.PiOver2 * ii));
                                 else
-                                    Main.instance.TilesRenderer.DrawSingleTile(new(), true, 0, Main.screenPosition,
+                                    Main.instance.TilesRenderer.DrawSingleTile(Main.screenPosition,
                                     DrawingUtils.TileOffset() + new Vector2(2, 0).RotatedBy(MathHelper.PiOver2 * ii),
                                     a.X, a.Y);
                             }
@@ -190,7 +190,7 @@ public class GlowcoatSystem : ModSystem
             }
         }
 
-        orig(self, solidLayer, forRenderTargets, intoRenderTargets, waterStyleOverride);
+        orig(self, solidLayer, intoRenderTargets, waterStyleOverride);
     }
 
     public override void Unload()

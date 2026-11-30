@@ -27,7 +27,7 @@ public abstract class BathtubTemplate : FurnitureTemplate
         TileObjectData.newTile.CoordinateHeights = new[] { 16, 16 };
         TileObjectData.newTile.LavaDeath = LavaDeath;
         TileObjectData.addTile(Type);
-        AddToArray(ref TileID.Sets.RoomNeeds.CountsAsTable);
+        TileID.Sets.RoomNeeds.CountsAsTable[Type] = true;
         AddMapEntry(new Color(144, 148, 144), Language.GetText("ItemName.Bathtub"));
         DustType = Dust;
     }
@@ -131,9 +131,9 @@ public abstract class DresserTemplate : FurnitureTemplate
         TileID.Sets.DisableSmartCursor[Type] = true;
         TileID.Sets.BasicDresser[Type] = true;
         TileID.Sets.AvoidedByNPCs[Type] = true;
-        TileID.Sets.InteractibleByNPCs[Type] = true;
+        TileID.Sets.InteractableByNPCs[Type] = true;
         TileID.Sets.IsAContainer[Type] = true;
-        AddToArray(ref TileID.Sets.RoomNeeds.CountsAsTable);
+        TileID.Sets.RoomNeeds.CountsAsTable[Type] = true;
 
         AdjTiles = new int[] { TileID.Dressers };
         DustType = Dust;
@@ -204,7 +204,7 @@ public abstract class DresserTemplate : FurnitureTemplate
                 if (left == player.chestX && top == player.chestY && player.chest != -1)
                 {
                     player.chest = -1;
-                    Recipe.FindRecipes();
+                    
                     SoundEngine.PlaySound(SoundID.MenuClose);
                 }
                 else
@@ -224,7 +224,6 @@ public abstract class DresserTemplate : FurnitureTemplate
                     if (chestIndex == player.chest)
                     {
                         player.chest = -1;
-                        Recipe.FindRecipes();
                         SoundEngine.PlaySound(SoundID.MenuClose);
                     }
                     else if (chestIndex != player.chest && player.chest == -1)
@@ -237,7 +236,6 @@ public abstract class DresserTemplate : FurnitureTemplate
                         player.OpenChest(left, top, chestIndex);
                         SoundEngine.PlaySound(SoundID.MenuTick);
                     }
-                    Recipe.FindRecipes();
                 }
             }
         }
@@ -245,7 +243,6 @@ public abstract class DresserTemplate : FurnitureTemplate
         {
             Main.playerInventory = false;
             player.chest = -1;
-            Recipe.FindRecipes();
             player.SetTalkNPC(-1);
             Main.npcChatCornerItem = 0;
             Main.npcChatText = "";
@@ -403,7 +400,7 @@ public abstract class OpenDoorTemplate : FurnitureTemplate
         TileObjectData.newAlternate.Direction = TileObjectDirection.PlaceLeft;
         TileObjectData.addAlternate(1);
         TileObjectData.addTile(Type);
-        AddToArray(ref TileID.Sets.RoomNeeds.CountsAsDoor);
+        TileID.Sets.RoomNeeds.CountsAsDoor[Type] = true;
         TileID.Sets.HousingWalls[Type] = true; //needed for non-solid blocks to count as walls
         TileID.Sets.HasOutlines[Type] = true;
         AddMapEntry(new Color(119, 105, 79));
@@ -464,7 +461,7 @@ public abstract class ClosedDoorTemplate : FurnitureTemplate
         TileObjectData.newAlternate.Origin = new Point16(0, 2);
         TileObjectData.addAlternate(0);
         TileObjectData.addTile(Type);
-        AddToArray(ref TileID.Sets.RoomNeeds.CountsAsDoor);
+        TileID.Sets.RoomNeeds.CountsAsDoor[Type] = true;
         AddMapEntry(new Color(119, 105, 79));
         TileID.Sets.DisableSmartCursor[Type] = true;
         AdjTiles = new int[] { TileID.ClosedDoor };
@@ -518,7 +515,7 @@ public abstract class ChestTemplate : FurnitureTemplate
         TileID.Sets.BasicChest[Type] = true;
         TileID.Sets.DisableSmartCursor[Type] = true;
         TileID.Sets.AvoidedByNPCs[Type] = true;
-        TileID.Sets.InteractibleByNPCs[Type] = true;
+        TileID.Sets.InteractableByNPCs[Type] = true;
         TileID.Sets.IsAContainer[Type] = true;
         TileID.Sets.FriendlyFairyCanLureTo[Type] = true;
 
@@ -707,7 +704,7 @@ public abstract class ChestTemplate : FurnitureTemplate
                 if (left == player.chestX && top == player.chestY && player.chest != -1)
                 {
                     player.chest = -1;
-                    Recipe.FindRecipes();
+                    
                     SoundEngine.PlaySound(SoundID.MenuClose);
                 }
                 else
@@ -733,7 +730,7 @@ public abstract class ChestTemplate : FurnitureTemplate
                         player.OpenChest(left, top, chest);
                     }
 
-                    Recipe.FindRecipes();
+                    
                 }
             }
         }
@@ -838,7 +835,7 @@ public abstract class ChandelierTemplate : FurnitureTemplate
         Main.tileLighted[Type] = true;
 
         TileID.Sets.MultiTileSway[Type] = true;
-        TileID.Sets.IsAMechanism[Type] = true;
+        TileID.Sets.Wiring.IsAMechanism[Type] = true;
 
         DustType = Dust;
 
@@ -852,8 +849,7 @@ public abstract class ChandelierTemplate : FurnitureTemplate
         TileObjectData.newTile.StyleWrapLimit = 111;
         TileObjectData.newTile.StyleLineSkip = 2;
         TileObjectData.addTile(Type);
-
-        AddToArray(ref TileID.Sets.RoomNeeds.CountsAsTorch);
+        TileID.Sets.RoomNeeds.CountsAsTorch[Type] = true;
         AddMapEntry(new Color(235, 166, 135), Language.GetText("MapObject.Chandelier"));
         RegisterItemDrop(DropItem);
     }
@@ -979,7 +975,7 @@ public abstract class ChairTemplate : FurnitureTemplate
         TileID.Sets.CanBeSatOnForPlayers[Type] = true; // Facilitates calling ModifySittingTargetInfo for Players
         TileID.Sets.DisableSmartCursor[Type] = true;
 
-        AddToArray(ref TileID.Sets.RoomNeeds.CountsAsChair);
+        TileID.Sets.RoomNeeds.CountsAsChair[Type] = true;
 
         DustType = Dust;
         AdjTiles = new int[] { TileID.Chairs };
@@ -1104,7 +1100,7 @@ public abstract class CandleTemplate : FurnitureTemplate
         TileObjectData.newTile.StyleWrapLimit = 36;
         TileObjectData.addTile(Type);
 
-        AddToArray(ref TileID.Sets.RoomNeeds.CountsAsTorch);
+        TileID.Sets.RoomNeeds.CountsAsTorch[Type] = true;
         AddMapEntry(new Color(253, 221, 3), Language.GetText("ItemName.Candle"));
         RegisterItemDrop(DropItem);
     }
@@ -1239,7 +1235,7 @@ public abstract class CandelabraTemplate : FurnitureTemplate
         TileObjectData.newTile.StyleWrapLimit = 36;
         TileObjectData.addTile(Type);
 
-        AddToArray(ref TileID.Sets.RoomNeeds.CountsAsTorch);
+        TileID.Sets.RoomNeeds.CountsAsTorch[Type] = true;
         AddMapEntry(new Color(253, 221, 3), Language.GetText("ItemName.Candelabra"));
         RegisterItemDrop(DropItem);
     }
@@ -1379,7 +1375,7 @@ public abstract class LampTemplate : FurnitureTemplate
         TileObjectData.newTile.Origin = new Point16(0, 2);
         TileObjectData.addTile(Type);
 
-        AddToArray(ref TileID.Sets.RoomNeeds.CountsAsTorch);
+        TileID.Sets.RoomNeeds.CountsAsTorch[Type] = true;
         AddMapEntry(new Color(253, 221, 3), Language.GetText("MapObject.FloorLamp"));
         RegisterItemDrop(DropItem);
     }
@@ -1504,7 +1500,7 @@ public abstract class LanternTemplate : FurnitureTemplate
         Main.tileLighted[Type] = true;
 
         TileID.Sets.MultiTileSway[Type] = true;
-        TileID.Sets.IsAMechanism[Type] = true;
+        TileID.Sets.Wiring.IsAMechanism[Type] = true;
 
         DustType = Dust;
 
@@ -1517,7 +1513,7 @@ public abstract class LanternTemplate : FurnitureTemplate
         TileObjectData.newTile.LavaDeath = LavaDeath;
         TileObjectData.addTile(Type);
 
-        AddToArray(ref TileID.Sets.RoomNeeds.CountsAsTorch);
+        TileID.Sets.RoomNeeds.CountsAsTorch[Type] = true;
         AddMapEntry(new Color(251, 235, 127), Language.GetText("MapObject.Lantern"));
         RegisterItemDrop(DropItem);
     }
@@ -1633,7 +1629,7 @@ public abstract class BookcaseTemplate : FurnitureTemplate
         TileObjectData.newTile.LavaDeath = LavaDeath;
         TileObjectData.addTile(Type);
 
-        AddToArray(ref TileID.Sets.RoomNeeds.CountsAsTable);
+        TileID.Sets.RoomNeeds.CountsAsTable[Type] = true;
         AddMapEntry(new Color(191, 142, 111), Language.GetText("ItemName.Bookcase"));
     }
 }
@@ -1660,7 +1656,7 @@ public abstract class WorkbenchTemplate : FurnitureTemplate
         TileObjectData.newTile.LavaDeath = LavaDeath;
         TileObjectData.addTile(Type);
 
-        AddToArray(ref TileID.Sets.RoomNeeds.CountsAsTable);
+        TileID.Sets.RoomNeeds.CountsAsTable[Type] = true;
 
         AddMapEntry(new Color(191, 142, 111), Language.GetText("ItemName.WorkBench"));
     }
@@ -1680,7 +1676,7 @@ public abstract class ToiletTemplate : FurnitureTemplate
         TileID.Sets.CanBeSatOnForPlayers[Type] = true; // Facilitates calling ModifySittingTargetInfo for Players
         TileID.Sets.DisableSmartCursor[Type] = true;
 
-        AddToArray(ref TileID.Sets.RoomNeeds.CountsAsChair);
+        TileID.Sets.RoomNeeds.CountsAsChair[Type] = true;
 
         DustType = Dust;
         AdjTiles = new int[] { TileID.Toilets }; // Condider adding TileID.Chairs to AdjTiles to mirror "(regular) Toilet" and "Golden Toilet" behavior for crafting stations
@@ -1824,7 +1820,7 @@ public abstract class TableTemplate : FurnitureTemplate
         TileObjectData.newTile.CoordinateHeights = new[] { 16, 18 };
         TileObjectData.addTile(Type);
 
-        AddToArray(ref TileID.Sets.RoomNeeds.CountsAsTable);
+        TileID.Sets.RoomNeeds.CountsAsTable[Type] = true;
 
         AddMapEntry(new Color(191, 142, 111), Language.GetText("MapObject.Table"));
         DustType = Dust;
@@ -1843,7 +1839,7 @@ public abstract class SofaTemplate : FurnitureTemplate
         TileID.Sets.CanBeSatOnForNPCs[Type] = false; // Facilitates calling ModifySittingTargetInfo for NPCs
         TileID.Sets.CanBeSatOnForPlayers[Type] = true; // Facilitates calling ModifySittingTargetInfo for Players
 
-        AddToArray(ref TileID.Sets.RoomNeeds.CountsAsChair);
+        TileID.Sets.RoomNeeds.CountsAsChair[Type] = true;
 
         TileObjectData.newTile.CopyFrom(TileObjectData.Style3x2);
         TileObjectData.newTile.CoordinateHeights = new[] { 16, 16 };
@@ -1970,7 +1966,7 @@ public abstract class PianoTemplate : FurnitureTemplate
         TileObjectData.newTile.CoordinateHeights = new[] { 16, 16 };
         TileObjectData.newTile.LavaDeath = LavaDeath;
         TileObjectData.addTile(Type);
-        AddToArray(ref TileID.Sets.RoomNeeds.CountsAsTable);
+        TileID.Sets.RoomNeeds.CountsAsTable[Type] = true;
         AddMapEntry(new Color(191, 142, 111), Language.GetText("ItemName.Piano"));
         DustType = Dust;
     }
@@ -2084,7 +2080,7 @@ public abstract class PlatformTemplate : FurnitureTemplate
         TileObjectData.newTile.UsesCustomCanPlace = false;
         TileObjectData.newTile.LavaDeath = LavaDeath;
         TileObjectData.addTile(Type);
-        AddToArray(ref TileID.Sets.RoomNeeds.CountsAsDoor);
+        TileID.Sets.RoomNeeds.CountsAsDoor[Type] = true;
         AddMapEntry(new Color(191, 142, 111));
         //ItemDrop = ModContent.ItemType<Items.Placeable.Tile.OrangeBrickPlatform>();
         TileID.Sets.DisableSmartCursor[Type] = true;

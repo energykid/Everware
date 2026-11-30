@@ -75,7 +75,7 @@ public abstract class EverTile : ModTile
         if (Main.netMode != NetmodeID.Server)
             ThreadUtils.RunOnMainThread(() =>
             {
-                ExtraTarget = ScreenspaceTargetPool.Shared.Rent(Main.graphics.GraphicsDevice, (w, h, offW, offH) => (offW, offH));
+                ExtraTarget = ScreenspaceTargetProvider.Shared.Create(Main.graphics.GraphicsDevice, (w, h, offW, offH) => (offW, offH));
             });
 
         On_Main.DoDraw_Tiles_Solid += DrawExtraTarget;

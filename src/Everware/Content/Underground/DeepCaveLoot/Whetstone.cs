@@ -63,7 +63,7 @@ public class WhetstonePlayer : ModPlayer
         {
             if (!Player.HasBuff(ModContent.BuffType<RazorsEdgeCooldownBuff>()))
             {
-                Player.ItemCheck_GetMeleeHitbox(Player.HeldItem, Player.HeldItem.getRect(), out bool dontAttack, out Rectangle itemRect);
+                Player.ItemCheck_GetMeleeHitbox(Player.HeldItem, Player.GetItemDrawFrame(Player.HeldItem.type), out bool dontAttack, out Rectangle itemRect);
 
                 itemRect.X -= 10; itemRect.Y -= 10;
                 itemRect.Width += 20; itemRect.Height += 20;
@@ -102,7 +102,7 @@ public class WhetstonePlayer : ModPlayer
     public void ParryProjectile(Projectile parried)
     {
         // parried projectile needs to be at least 20% smaller than your held item to work
-        if (parried.Size.Length() < Player.HeldItem.Size.Length() * 0.8f && parried.hostile && !parried.reflected && parried.active)
+        if (parried.Size.Length() < Player.GetItemDrawFrame(Player.HeldItem.type).Size().Length() * 0.8f && parried.hostile && !parried.reflected && parried.active)
         {
             SoundEngine.PlaySound(SoundID.Tink.WithPitchOffset(-0.6f), parried.Center);
             SoundEngine.PlaySound(Assets.Sounds.Gear.Accessory.WhetstoneParry.Asset, parried.Center);

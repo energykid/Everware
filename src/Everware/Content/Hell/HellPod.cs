@@ -46,8 +46,8 @@ public class HellPodTileEntity : ModTileEntity
         {
             int randomSelection = Main.rand.Next(PossibleLesserItems.Count);
             int item = Item.NewItem(new EntitySource_Misc("Hell Pod loot"), new Rectangle((int)position.X - 10, (int)position.Y - 10, 20, 20), new Item(
-               PossibleLesserItems[randomSelection].ItemID, Main.rand.Next(PossibleLesserItems[randomSelection].MinStack, PossibleLesserItems[randomSelection].MaxStack)), true);
-            Main.item[item].GetGlobalItem<HellPodGlobalItem>().ShouldHover = true;
+               PossibleLesserItems[randomSelection].ItemID, Main.rand.Next(PossibleLesserItems[randomSelection].MinStack, PossibleLesserItems[randomSelection].MaxStack)));
+            Main.item[item].inner.GetGlobalItem<HellPodGlobalItem>().ShouldHover = true;
 
             if (Main.netMode == NetmodeID.Server)
             {
@@ -56,13 +56,14 @@ public class HellPodTileEntity : ModTileEntity
         }
         if (Main.rand.Next(100) >= 50)
         {
+            
             int randomSelection = Main.rand.Next(PossibleGreaterItems.Count);
             int item = Item.NewItem(new EntitySource_Misc("Hell Pod loot"), new Rectangle((int)position.X - 10, (int)position.Y - 10, 20, 20), new Item(
-               PossibleGreaterItems[randomSelection], 1), true);
+               PossibleGreaterItems[randomSelection]));
             Main.item[item].velocity = Vector2.Zero;
-            Main.item[item].GetGlobalItem<HellPodGlobalItem>().Rare = true;
-            Main.item[item].GetGlobalItem<HellPodGlobalItem>().ShouldHover = true;
-            Main.item[item].GetGlobalItem<HellPodGlobalItem>().SizeTimer = 60;
+            Main.item[item].inner.GetGlobalItem<HellPodGlobalItem>().Rare = true;
+            Main.item[item].inner.GetGlobalItem<HellPodGlobalItem>().ShouldHover = true;
+            Main.item[item].inner.GetGlobalItem<HellPodGlobalItem>().SizeTimer = 60;
 
             if (Main.netMode == NetmodeID.Server)
             {

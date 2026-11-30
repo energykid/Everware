@@ -48,7 +48,7 @@ public class StarCrossedGrassTile : EverTile
         if (Main.netMode != NetmodeID.Server)
             ThreadUtils.RunOnMainThread(() =>
             {
-                BlueGlow = ScreenspaceTargetPool.Shared.Rent(Main.graphics.GraphicsDevice, (w, h, offW, offH) => (offW / 2, offH / 2));
+                BlueGlow = ScreenspaceTargetProvider.Shared.Create(Main.graphics.GraphicsDevice, (w, h, offW, offH) => (offW / 2, offH / 2));
             });
     }
 

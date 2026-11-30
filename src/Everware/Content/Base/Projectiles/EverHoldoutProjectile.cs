@@ -160,13 +160,9 @@ public abstract class EverHoldoutProjectile : EverProjectile
     {
         if (AmmoType != AmmoID.None)
         {
-            Item? ammo = null;
             if (owner.HasAmmo(item))
             {
-                ammo = owner.ChooseAmmo(item);
-                if (ammo.consumable)
-                    ammo.stack--;
-                return ammo;
+                owner.PickAmmo(item, out int projToShoot, out float speed, out int damage, out float knockBack, out int usedAmmoItemId);
             }
         }
         return null;

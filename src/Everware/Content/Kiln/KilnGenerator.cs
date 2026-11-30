@@ -159,7 +159,7 @@ public static class KilnGenerator
         // Get rid of item drops (from trees and whatnot)
         for (int i = 0; i < Main.item.Length; i++)
         {
-            Main.item[i].active = false;
+            Main.item[i].TurnToAir();
         }
     }
 

@@ -12,12 +12,6 @@ namespace Everware.Content.Gallery.Sculptor;
 
 public class SculptorTradeUIState : UIState
 {
-    [GlobalItemHooks.ModifyTooltips]
-    public static void AddTooltips()
-    {
-
-    }
-
     public static ParticleLayer Layer;
     public UIPanel BigPanel;
     public UITextBox DialogueText;
@@ -154,12 +148,12 @@ public class SculptorTradeUIState : UIState
 
         if (StatueSlot._itemArray[0] != null && StatueSlot._itemArray[0].type != ItemID.None)
         {
-            Main.LocalPlayer.QuickSpawnItem(new EntitySource_Parent(Main.LocalPlayer, "Item Drop"), StatueSlot._itemArray[0], StatueSlot._itemArray[0].stack);
+            Main.LocalPlayer.QuickSpawnItem(new EntitySource_Parent(Main.LocalPlayer, "Item Drop"), StatueSlot._itemArray[0]);
             StatueSlot._itemArray[0] = new Item(ItemID.None);
         }
         if (MaterialSlot._itemArray[0] != null && MaterialSlot._itemArray[0].type != ItemID.None)
         {
-            Main.LocalPlayer.QuickSpawnItem(new EntitySource_Parent(Main.LocalPlayer, "Item Drop"), MaterialSlot._itemArray[0], MaterialSlot._itemArray[0].stack);
+            Main.LocalPlayer.QuickSpawnItem(new EntitySource_Parent(Main.LocalPlayer, "Item Drop"), MaterialSlot._itemArray[0]);
             MaterialSlot._itemArray[0] = new Item(ItemID.None);
         }
 
@@ -344,7 +338,7 @@ public class SculptorStatueSlot : UIElement
         {
             Main.LocalPlayer.mouseInterface = true;
             Item inv = _itemArray[0];
-            ItemSlot.OverrideHover(ref inv, _itemSlotContext);
+            ItemSlot.OverrideHover(_itemArray, _itemSlotContext);
 
             if (!MaterialSlot)
             {
@@ -390,15 +384,15 @@ public class SculptorStatueSlot : UIElement
                 }
 
                 if (inv.type != 0)
-                    ItemSlot.RightClick(ref inv, _itemSlotContext);
+                    ItemSlot.RightClick(_itemArray, _itemSlotContext);
             }
             else
             {
-                ItemSlot.LeftClick(ref inv, _itemSlotContext);
-                ItemSlot.RightClick(ref inv, _itemSlotContext);
+                ItemSlot.LeftClick(_itemArray, _itemSlotContext);
+                ItemSlot.RightClick(_itemArray, _itemSlotContext);
             }
 
-            ItemSlot.MouseHover(ref inv, _itemSlotContext);
+            ItemSlot.MouseHover(_itemArray, _itemSlotContext);
             _itemArray[0] = inv;
         }
     }

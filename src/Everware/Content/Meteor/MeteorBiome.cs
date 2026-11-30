@@ -13,7 +13,7 @@ public class MeteorBiome : ModBiome
         On_Main.DrawSurfaceBG_BackMountainsStep1 += DrawMeteorBackground;
     }
 
-    private void DrawMeteorBackground(On_Main.orig_DrawSurfaceBG_BackMountainsStep1 orig, Main self, double backgroundTopMagicNumber, float bgGlobalScaleMultiplier, int pushBgTopHack)
+    private void DrawMeteorBackground(On_Main.orig_DrawSurfaceBG_BackMountainsStep1 orig, Main self, float backgroundTopMagicNumber, float bgGlobalScaleMultiplier, int pushBgTopHack)
     {
         orig(self, backgroundTopMagicNumber, bgGlobalScaleMultiplier, pushBgTopHack);
         

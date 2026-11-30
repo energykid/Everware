@@ -58,11 +58,11 @@ public class GreatGargoyle : EverWeaponItem
             {
                 TooltipLine line2 = new TooltipLine("Extra Summon Damage", SummonDamage.ToString() + " " + Mods.Everware.Items.GreatGargoyle.SummonDamage.GetText())
                 {
-                    OverrideColor = new Color(0.8f, 1f, 1f)
+                    Color = new Color(0.8f, 1f, 1f)
                 };
                 TooltipLine line3 = new TooltipLine("Hits 3 Times", Mods.Everware.Items.Hits.GetText().Value + " 3 " + Mods.Everware.Items.Times.GetText().Value)
                 {
-                    OverrideColor = new Color(0.6f, 0.75f, 0.75f)
+                    Color = new Color(0.6f, 0.75f, 0.75f)
                 };
 
                 tooltips.Insert(i + 1, line3);

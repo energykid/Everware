@@ -44,7 +44,6 @@ public class StillTileReplicantParticle : Particle
 
         Asset<Texture2D> t = TextureAssets.Tile[TileType];
 
-        Main.instance.TilesRenderer.DrawSingleTile(Main.instance.TilesRenderer._currentTileDrawInfoNonThreaded,
-            true, -1, Main.screenPosition, Vector2.Zero, p.X, p.Y);
+        Main.instance.TilesRenderer.DrawSingleTile(Main.screenPosition, Vector2.Zero, p.X, p.Y);
     }
 }

@@ -89,7 +89,7 @@ public abstract class EverWeaponItem : EverItem
                 {
                     TooltipLine line1 = new TooltipLine("Hits 2 Times", Mods.Everware.Items.Hits.GetText().Value + " " + HitCount.ToString() + " " + Mods.Everware.Items.Times.GetText().Value)
                     {
-                        OverrideColor = new Color(0.75f, 0.75f, 0.75f)
+                        Color = new Color(0.75f, 0.75f, 0.75f)
                     };
 
                     tooltips.Insert(i + 1, line1);
@@ -149,31 +149,17 @@ public abstract class EverWeaponItem : EverItem
         }
         return base.Shoot(player, source, position, velocity, type, damage, knockback);
     }
-    public Item ConsumeAmmo(Player player)
-    {
-        Item ammo = player.ChooseAmmo(Item);
-
-        EntitySource_ItemUse_WithAmmo es = new EntitySource_ItemUse_WithAmmo(player, Item, ammo.type);
-        
-        if (ammo.consumable)
-            ammo.stack--;
-
-        return ammo;
-    }
     public void ShootBasic(Player player, Vector2 position)
     {
         if (!Main.dedServ && Main.myPlayer == player.whoAmI)
         {
             if (Ammo != AmmoID.None)
             {
-                Item ammo = player.ChooseAmmo(Item);
+                player.PickAmmo(Item, out int proj, out float speed, out int dmg, out float kB, out int ammo);
                 
-                EntitySource_ItemUse_WithAmmo es = new EntitySource_ItemUse_WithAmmo(player, Item, ammo.type);
+                EntitySource_ItemUse_WithAmmo es = new EntitySource_ItemUse_WithAmmo(player, Item, ammo);
 
-                if (ammo.consumable)
-                    ammo.stack--;
-
-                Shoot(player, es, position, player.DirectionTo(player.GetModPlayer<NetworkPlayer>().MousePosition) * Item.shootSpeed, ammo.shoot, Item.damage, Item.knockBack);
+                Shoot(player, es, position, player.DirectionTo(player.GetModPlayer<NetworkPlayer>().MousePosition) * Item.shootSpeed, proj, Item.damage, Item.knockBack);
             }
             else if (Item.shoot != ProjectileID.None)
             {

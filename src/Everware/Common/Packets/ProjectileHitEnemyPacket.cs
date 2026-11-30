@@ -19,7 +19,7 @@ public class ProjectileHitEnemyPacket : EverPacket
 
         Projectile p = Main.projectile.First(A =>
         {
-            return A.identity == identity;
+            return A.key == identity;
         });
 
         if (p.ModProjectile is EverProjectile p2)

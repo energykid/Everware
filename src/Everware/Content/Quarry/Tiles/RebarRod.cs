@@ -15,7 +15,7 @@ public class RebarRod : EverPlaceableItem
     public override void AddRecipes()
     {
         Recipe recipe1 = CreateRecipe(8);
-        recipe1.AddRecipeGroup(RecipeGroupID.IronBar, 1);
+        recipe1.AddRecipeGroup(RecipeGroups.IronBar, 1);
         recipe1.AddTile(ModContent.TileType<WeldingStation>());
         recipe1.Register();
     }

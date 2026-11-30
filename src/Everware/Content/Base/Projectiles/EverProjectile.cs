@@ -90,7 +90,7 @@ public abstract class EverProjectile : ModProjectile
     }
     public void SendNetHit(NPC target, NPC.HitInfo hit, int damageDone)
     {
-        EverwarePacketHandler.SendPacket(new ProjectileHitEnemyPacket() { npc = target.whoAmI, proj = Projectile.identity });
+        EverwarePacketHandler.SendPacket(new ProjectileHitEnemyPacket() { npc = target.whoAmI, proj = Projectile.key });
     }
     #endregion
 

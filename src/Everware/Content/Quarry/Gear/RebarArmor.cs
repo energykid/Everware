@@ -158,7 +158,7 @@ public class RebarGlobalTile : GlobalTile
                     {
                         for (int k = 0; k < 2; k++)
                         {
-                            int ii = Item.NewItem(new EntitySource_TileBreak(i, j), new Rectangle(i * 16, j * 16, 16, 16), new Item(TileLoader.GetItemDropFromTypeAndStyle(type)), true);
+                            int ii = Item.NewItem(new EntitySource_TileBreak(i, j), new Rectangle(i * 16, j * 16, 16, 16), new Item(TileLoader.GetItemDropFromTypeAndStyle(type)));
                             Main.item[ii].inner.GetGlobalItem<RebarGlobalItem>().StackabilityTimer = 1f;
                             Main.item[ii].inner.GetGlobalItem<RebarGlobalItem>().CanBeStacked = false;
 

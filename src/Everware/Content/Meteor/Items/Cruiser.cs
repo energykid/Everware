@@ -90,7 +90,6 @@ public class Cruiser : ModMount
 
     public override void SetStaticDefaults()
     {
-        MountID.Sets.FacePlayersVelocity[Type] = true;
         MountData.flightTimeMax = 0;
         MountData.textureWidth = 114;
         MountData.textureHeight = 74;
@@ -340,7 +339,7 @@ public class MeteorCruiserPlayer : ModPlayer
                     snd.Volume = MathHelper.Lerp(snd.Volume, 1f, 0.01f);
                     snd.Position = Player.Center;
                     
-                    if (!Main.hasFocus)
+                    if (!Main.CanUpdateGameplay)
                         snd.Pause();
                     else
                         snd.Resume();

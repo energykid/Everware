@@ -435,7 +435,7 @@ internal class Starantula : EverNPC
         var points = new List<Vector2>();
 
         for (int i = 0; i < segments; i++)
-            points.Add(Bezier.VectorQuadratic(begin, middle, end, Vector2.One * i / (float)segments));
+            points.Add(Vector2.CatmullRom(begin, middle, end, Vector2.One * i / (float)segments, i / (float)segments));
 
         if (interpolant < 1f)
         {
@@ -473,7 +473,7 @@ internal class Starantula : EverNPC
         middle = Vector2.Lerp(begin, end, 0.67f) + new Vector2(velocity.X, velocity.Y) * 2f;
 
         for (int i = 0; i < segments; i++)
-            points.Add(Bezier.VectorQuadratic(begin, middle, end, Vector2.One * i / (float)segments));
+            points.Add(Vector2.CatmullRom(begin, middle, end, Vector2.One * i / (float)segments, i / (float)segments));
 
         if (interpolant < 1)
         {

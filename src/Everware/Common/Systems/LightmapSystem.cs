@@ -14,8 +14,8 @@ public class LightmapSystem : ModSystem
         if (Main.netMode != NetmodeID.Server)
             ThreadUtils.RunOnMainThread(() =>
             {
-                RawLightmap = ScreenspaceTargetPool.Shared.Rent(Main.graphics.GraphicsDevice, (w, h, offW, offH) => ((offW / 16) + Padding, (offH / 16) + Padding));
-                ScreenLightmap = ScreenspaceTargetPool.Shared.Rent(Main.graphics.GraphicsDevice, (w, h, offW, offH) => (offW, offH));
+                RawLightmap = ScreenspaceTargetProvider.Shared.Create(Main.graphics.GraphicsDevice, (w, h, offW, offH) => ((offW / 16) + Padding, (offH / 16) + Padding));
+                ScreenLightmap = ScreenspaceTargetProvider.Shared.Create(Main.graphics.GraphicsDevice, (w, h, offW, offH) => (offW, offH));
             });
     }
 

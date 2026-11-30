@@ -12,13 +12,13 @@ public class WeldingStationItem : EverPlaceableItem
     public override void AddRecipes()
     {
         RecipeGroup rg = new RecipeGroup(() => Mods.Everware.Items.AnyCopperBar.GetTextValue(), ItemID.CopperBar, ItemID.TinBar);
-        RecipeGroup.RegisterGroup("AnyCopperBar", rg);
+        rg.Register();
 
         Recipe rc = Recipe.Create(Type);
         rc.AddTile(TileID.Anvils);
         rc.AddIngredient(ModContent.ItemType<RebarRod>(), 15);
-        rc.AddRecipeGroup("AnyCopperBar", 5);
-        rc.AddRecipeGroup(RecipeGroupID.IronBar, 10);
+        rc.AddRecipeGroup(rg, 5);
+        rc.AddRecipeGroup(RecipeGroups.IronBar, 10);
         rc.Register();
     }
 }

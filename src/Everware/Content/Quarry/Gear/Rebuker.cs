@@ -25,7 +25,7 @@ public class Rebuker : EverWeaponItem
     {
         Recipe recipe = Recipe.Create(Type);
         recipe.AddIngredient(ModContent.ItemType<RebarRod>(), 20);
-        recipe.AddRecipeGroup(RecipeGroupID.IronBar, 5);
+        recipe.AddRecipeGroup(RecipeGroups.IronBar, 5);
         recipe.AddTile(ModContent.TileType<WeldingStation>());
         recipe.Register();
     }

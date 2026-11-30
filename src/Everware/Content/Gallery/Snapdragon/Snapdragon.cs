@@ -455,7 +455,7 @@ public partial class Snapdragon : ModNPC
                 Point p = ((BasePosition / 16) + new Vector2(i, j)).ToPoint();
                 if (p.X > 100 && p.X < Main.maxTilesX - 100)
                     if (p.Y > 100 && p.Y < Main.maxTilesY - 100 && Main.tile[p].HasUnactuatedTile)
-                        Main.instance.TilesRenderer.DrawSingleTile(new TileDrawInfo(), true, 0, screenPos, Vector2.Zero, p.X, p.Y);
+                        Main.instance.TilesRenderer.DrawSingleTile(screenPos, Vector2.Zero, p.X, p.Y);
             }
         }
 
@@ -469,7 +469,7 @@ public partial class Snapdragon : ModNPC
                 Point p = ((BasePosition / 16) + new Vector2(i, j)).ToPoint();
                 if (p.X > 100 && p.X < Main.maxTilesX - 100)
                     if (p.Y > 100 && p.Y < Main.maxTilesY - 100 && Main.tile[p].HasUnactuatedTile)
-                        Main.instance.TilesRenderer.DrawSingleTile(new TileDrawInfo(), true, 0, screenPos, Vector2.Zero, p.X, p.Y);
+                        Main.instance.TilesRenderer.DrawSingleTile(screenPos, Vector2.Zero, p.X, p.Y);
             }
         }
 
@@ -510,7 +510,7 @@ public partial class Snapdragon : ModNPC
                 float rot = SpinePositions[i].AngleTo(lastPos) + MathHelper.ToRadians(90f);
 
                 float lerpFactor = Easing.KeyFloat((float)i, 0, SpinePositions.Length, 0.2f, 0.005f, Easing.OutCirc);
-                if (!topLayer && !Main.gameInactive)
+                if (!topLayer && Main.CanUpdateGameplay)
                     SpineFrames[i] = MathHelper.Lerp(SpineFrames[i], (float)MathHelper.Clamp(2 + (MathHelper.ToRadians((NPC.Center.X - BasePosition.X) * 1.2f)), 0, 4), lerpFactor);
 
                 f = t.Frame(5, frameX: (int)Math.Round(SpineFrames[i]));
