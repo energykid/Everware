@@ -12,6 +12,11 @@
         <ProjectReference Include="..\daybreak-mod\src\Daybreak.CodeAnalysis\Daybreak.CodeAnalysis.csproj" PrivateAssets="All" ReferenceOutputAssembly="false" OutputItemType="Analyzer" />
     </ItemGroup>
 
+    <!-- KeyGen -->
+    <ItemGroup>
+        <PackageReference Include="GoldMeridian.KeyGen" Version="1.0.1" PrivateAssets="All" ReferenceOutputAssembly="false" OutputItemType="Analyzer" />
+    </ItemGroup>
+
     <!-- Usings -->
     <Import Project="..\Usings.targets" />
 
