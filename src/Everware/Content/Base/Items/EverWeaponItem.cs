@@ -108,7 +108,6 @@ public abstract class EverWeaponItem : EverItem
     {
         base.SetDefaults();
         Item.value = Item.rare * 5000;
-        Item.maxStack = 1;
     }
     public override bool? UseItem(Player player)
     {

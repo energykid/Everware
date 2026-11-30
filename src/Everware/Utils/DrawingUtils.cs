@@ -357,7 +357,7 @@ public static class DrawingUtils
     }
     public static Vector2 TileOffset()
     {
-        return Main.drawToScreen ? Vector2.Zero : new Vector2(Main.offScreenRange);
+        return Vector2.Zero;
     }
     public static Vector2 PlayerOffset(Player player)
     {

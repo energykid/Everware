@@ -60,7 +60,127 @@ public class GlowcoatSystem : ModSystem
     }
     public override void Load()
     {
-        On_Main.DrawTiles += On_Main_DrawTiles;
+        On_Main.DoDraw_Tiles_NonSolid += DrawGlowcoats;
+    }
+    public override void Unload()
+    {
+        On_Main.DoDraw_Tiles_NonSolid -= DrawGlowcoats;
+    }
+
+    private void DrawGlowcoats(On_Main.orig_DoDraw_Tiles_NonSolid orig, Main self)
+    {
+        Main.tileBatch.Begin(Main.Rasterizer, Main.GameViewMatrix.TransformationMatrix);
+        for (int ki = 0; ki < AllColors.Count; ki++)
+        {
+            Main.spriteBatch.End(out var sb);
+
+            var target = ScreenspaceTargetProvider.Shared.Create(Main.graphics.GraphicsDevice, (w, h) =>
+                (Main.tileTarget.Texture.Width / 2, Main.tileTarget.Texture.Height / 2));
+
+            Color color = AllColors[ki];
+            using (target.Scope(clearColor: Color.Transparent))
+            {
+                Color cc = color;
+                cc.R = (byte)(cc.R * 0.4f);
+                cc.G = (byte)(cc.G * 0.7f);
+                var glowEffect = Assets.Effects.Underground.GlowcoatColoration.CreateEffect();
+                glowEffect.Parameters.Color = cc.ToVector4();
+                if (color == new Color(255, 255, 255))
+                    glowEffect.Parameters.Color =
+                        new Vector4(Main.DiscoR * 0.4f, Main.DiscoG * 0.7f, Main.DiscoB, 255) / 255f;
+                glowEffect.Apply();
+
+                Main.spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp,
+                    DepthStencilState.None, null, glowEffect.Shader);
+
+                foreach (Point a in GlowcoatedTiles)
+                {
+                    Tile t = Main.tile[a];
+
+                    if (t.HasTile)
+                    {
+                        Color c = t.Get<GlowcoatTileData>().color;
+                        if (c.PackedValue == color.PackedValue)
+                        {
+                            for (int ii = 0; ii < 4; ii++)
+                            {
+                                Asset<Texture2D> asset = TextureAssets.Tile[Main.tile[a].TileType];
+
+                                if (ModContent.GetModTile(Main.tile[a].TileType) is EverTile evt)
+                                {
+                                    if (evt.HasGlowcoatTileTexture)
+                                    {
+                                        asset = ModContent.Request<Texture2D>(evt.GlowcoatTileTexture);
+                                    }
+                                }
+
+                                DrawingUtils.DrawSlopedTile(Main.spriteBatch, asset, a.X, a.Y, Color.White,
+                                    new Vector2(8, 8) + DrawingUtils.TileOffset());
+                            }
+                        }
+                    }
+                }
+
+                Main.spriteBatch.End();
+            }
+
+            var blurEffect = Assets.Effects.Misc.Blur.CreateEffect();
+            blurEffect.Parameters.Radius = 0.005f + (0.005f + (float)(Math.Sin(GlobalTimer.Value / 40f) * 0.002f));
+            blurEffect.Apply();
+
+            Main.spriteBatch.Begin(sb with { CustomEffect = blurEffect.Shader, BlendState = Main._multiplyBlendState });
+
+            Main.spriteBatch.Draw(target.Target, target.Target.Bounds, new Color(1f, 1f, 1f, 0f));
+
+            var glowEffect2 = Assets.Effects.Underground.GlowcoatColoration.CreateEffect();
+            glowEffect2.Parameters.Color = color.ToVector4() with { W = 0f };
+            if (color == new Color(255, 255, 255))
+                glowEffect2.Parameters.Color = new Vector4(Main.DiscoR, Main.DiscoG, Main.DiscoB, 0f) / 255f;
+            glowEffect2.Apply();
+
+            Main.spriteBatch.Restart(sb with
+            {
+                SortMode = SpriteSortMode.Deferred, CustomEffect = glowEffect2.Shader,
+                BlendState = Main._multiplyBlendState
+            });
+
+            foreach (Point a in GlowcoatedTiles)
+            {
+                Tile t = Main.tile[a];
+
+                if (t.HasTile)
+                {
+                    Color c = t.Get<GlowcoatTileData>().color;
+                    if (c.PackedValue == color.PackedValue)
+                    {
+                        Asset<Texture2D> asset = TextureAssets.Tile[Main.tile[a].TileType];
+
+                        if (ModContent.GetModTile(Main.tile[a].TileType) is EverTile evt)
+                        {
+                            if (evt.HasGlowcoatTileTexture)
+                            {
+                                asset = ModContent.Request<Texture2D>(evt.GlowcoatTileTexture);
+                            }
+                        }
+
+                        for (int ii = 0; ii < 4; ii++)
+                        {
+                                DrawingUtils.DrawSlopedTile(Main.spriteBatch, asset, a.X, a.Y, Color.White,
+                                    new Vector2(8, 8) + DrawingUtils.TileOffset() +
+                                    new Vector2(2, 0).RotatedBy(MathHelper.PiOver2 * ii));
+                        }
+                    }
+                }
+            }
+
+            Main.spriteBatch.Restart(sb);
+
+            target.Dispose();
+        }
+
+        Main.tileBatch.End();
+
+        orig(self);
     }
 
     public override void PostUpdateWorld()
@@ -77,126 +197,6 @@ public class GlowcoatSystem : ModSystem
         }
     }
 
-    private void On_Main_DrawTiles(On_Main.orig_DrawTiles orig, Main self, bool solidLayer, bool intoRenderTargets, int waterStyleOverride)
-    {
-        if (!solidLayer)
-        {
-            for (int ki = 0; ki < AllColors.Count; ki++)
-            {
-                Main.spriteBatch.End(out var sb);
-                
-                var target = ScreenspaceTargetProvider.Shared.Create(Main.graphics.GraphicsDevice, (w, h) =>
-                    (Main.tileTarget._target.Width, Main.tileTarget._target.Height));
-
-                Color color = AllColors[ki];
-                using (target.Scope(clearColor: Color.Transparent))
-                {
-                    Color cc = color;
-                    cc.R = (byte)((float)cc.R * 0.4f);
-                    cc.G = (byte)((float)cc.G * 0.7f);
-                    var glowEffect = Assets.Effects.Underground.GlowcoatColoration.CreateEffect();
-                    glowEffect.Parameters.Color = cc.ToVector4();
-                    if (color == new Color(255, 255, 255))
-                        glowEffect.Parameters.Color = new Vector4(Main.DiscoR * 0.4f, Main.DiscoG * 0.7f, Main.DiscoB, 255) / 255f;
-                    glowEffect.Apply();
-                
-                    Main.spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp,
-                        DepthStencilState.None, null, glowEffect.Shader);
-                
-                    foreach (Point a in GlowcoatedTiles)
-                    {
-                        Tile t = Main.tile[a];
-
-                        if (t.HasTile)
-                        {
-                            Color c = t.Get<GlowcoatTileData>().color;
-                            if (c.PackedValue == color.PackedValue)
-                            {
-                                for (int ii = 0; ii < 4; ii++)
-                                {
-                                    Asset<Texture2D> asset = null;
-
-                                    if (ModContent.GetModTile(Main.tile[a].TileType) is EverTile evt)
-                                    {
-                                        if (evt.HasGlowcoatTileTexture)
-                                        {
-                                            asset = ModContent.Request<Texture2D>(evt.GlowcoatTileTexture);
-                                        }
-                                    }
-                                    
-                                    if (asset != null)
-                                        DrawingUtils.DrawSlopedTile(Main.spriteBatch, asset, a.X, a.Y, Color.White, new Vector2(8, 8) + DrawingUtils.TileOffset());
-                                    else
-                                        Main.instance.TilesRenderer.DrawSingleTile(Main.screenPosition,
-                                        DrawingUtils.TileOffset() +
-                                        new Vector2(1, 0).RotatedBy(MathHelper.PiOver2 * ii), a.X, a.Y);
-                                }
-                            }
-                        }
-                    }
-                    Main.spriteBatch.End();
-                }
-
-                var blurEffect = Assets.Effects.Misc.Blur.CreateEffect();
-                blurEffect.Parameters.Radius = 0.005f + (float)(Math.Sin(GlobalTimer.Value / 40f) * 0.002f);
-                blurEffect.Apply();
-                
-                Main.spriteBatch.Begin(sb with { CustomEffect = blurEffect.Shader, BlendState = Main._multiplyBlendState });
-                
-                Main.spriteBatch.Draw(target.Target, target.Target.Bounds, new Color(1f, 1f,  1f, 0f));
-                
-                var glowEffect2 = Assets.Effects.Underground.GlowcoatColoration.CreateEffect();
-                glowEffect2.Parameters.Color = color.ToVector4() with { W = 0f };
-                if (color == new Color(255, 255, 255))
-                    glowEffect2.Parameters.Color = new Vector4(Main.DiscoR, Main.DiscoG, Main.DiscoB, 0f) / 255f;
-                glowEffect2.Apply();
-                
-                Main.spriteBatch.Restart(sb with {SortMode = SpriteSortMode.Deferred, CustomEffect = glowEffect2.Shader, BlendState = Main._multiplyBlendState});
-                
-                foreach (Point a in GlowcoatedTiles)
-                {
-                    Tile t = Main.tile[a];
-
-                    if (t.HasTile)
-                    {
-                        Color c = t.Get<GlowcoatTileData>().color;
-                        if (c.PackedValue == color.PackedValue)
-                        {
-                            Asset<Texture2D> asset = null;
-
-                            if (ModContent.GetModTile(Main.tile[a].TileType) is EverTile evt)
-                            {
-                                if (evt.HasGlowcoatTileTexture)
-                                {
-                                    asset = ModContent.Request<Texture2D>(evt.GlowcoatTileTexture);
-                                }
-                            }
-                            for (int ii = 0; ii < 4; ii++)
-                            {
-                                if (asset != null)
-                                    DrawingUtils.DrawSlopedTile(Main.spriteBatch, asset, a.X, a.Y, Color.White, new Vector2(8, 8) + DrawingUtils.TileOffset() + new Vector2(2, 0).RotatedBy(MathHelper.PiOver2 * ii));
-                                else
-                                    Main.instance.TilesRenderer.DrawSingleTile(Main.screenPosition,
-                                    DrawingUtils.TileOffset() + new Vector2(2, 0).RotatedBy(MathHelper.PiOver2 * ii),
-                                    a.X, a.Y);
-                            }
-                        }
-                    }
-                }
-                
-                Main.spriteBatch.Restart(sb);
-                
-                target.Dispose();
-            }
-        }
-
-        orig(self, solidLayer, intoRenderTargets, waterStyleOverride);
-    }
-
-    public override void Unload()
-    {
-        On_Main.DrawTiles -= On_Main_DrawTiles;
-    }
 
     public static string PointString(Point p)
     {
