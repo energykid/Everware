@@ -14,5 +14,6 @@ public abstract class EverPlaceableItem : EverItem
             Item.DefaultToPlaceableTile(PlacementID);
         else 
             Item.DefaultToPlaceableWall(PlacementID);
+        Item.maxStack = 9999;
     }
 }

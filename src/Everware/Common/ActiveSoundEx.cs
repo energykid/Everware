@@ -1,6 +1,9 @@
 ﻿using GoldMeridian.CodeAnalysis;
+using Microsoft.Xna.Framework;
 using MonoMod.Cil;
 using ReLogic.Utilities;
+using Terraria;
+using Terraria.Audio;
 
 namespace Everware.Common;
 
@@ -12,18 +15,17 @@ internal sealed class ActiveSoundData
 
 file static class ActiveSoundDataBehavior
 {
-    // PORTING: https://github.com/swirlier-ink/rosemary/blob/main/src/Rosemary/Common/SoundStyleEx.cs
     [OnLoad]
     private static void Load()
     {
-        IL_ActiveSound.Update += Update_AttenuationDistance;
+        IL_ActiveSound.DetermineIntendedVolume += DetermineIntendedVolume_AttenuationDistance;
     }
 
-    private static void Update_AttenuationDistance(ILContext il)
+    private static void DetermineIntendedVolume_AttenuationDistance(ILContext il)
     {
         var c = new ILCursor(il);
 
-        var selfIndex = -1;
+        var selfIndex = ParameterIndex.Invalid;
 
         c.GotoNext(
             MoveType.After,
@@ -32,10 +34,10 @@ file static class ActiveSoundDataBehavior
 
         c.GotoNext(
             MoveType.After,
-            i => i.MatchLdcR4(2500f)
+            i => i.MatchLdsfld<LegacySoundPlayer>(nameof(LegacySoundPlayer.SoundAttenuationDistance))
         );
 
-        c.EmitLdarg(selfIndex);
+        c.EmitLdarg((int)selfIndex);
         c.EmitDelegate(
             static (float dist, ActiveSound sound) =>
             {

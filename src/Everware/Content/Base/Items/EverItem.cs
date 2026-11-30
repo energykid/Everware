@@ -23,6 +23,7 @@ public abstract class EverItem : ModItem
     {
         base.SetDefaults();
         Item.rare = Rarity;
+        Item.maxStack = 1;
     }
 
     [ModSystemHooks.PostAddRecipes]
