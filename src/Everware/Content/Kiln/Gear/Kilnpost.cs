@@ -5,7 +5,6 @@ using Everware.Content.Kiln.Tiles;
 using Everware.Content.Kiln.Visual;
 using Everware.Core.Projectiles;
 using Everware.Utils;
-using System.Collections.Generic;
 using System.IO;
 using Terraria.ID;
 using Terraria.Localization;
@@ -293,10 +292,6 @@ public class KilnpostBreakaway : EverProjectile
     {
         base.OnSpawn(source);
         Projectile.netUpdate = true;
-    }
-
-    public override void DrawBehind(int index, List<int> behindNPCsAndTiles, List<int> behindNPCs, List<int> behindProjectiles, List<int> overPlayers, List<int> overWiresUI)
-    {
     }
 
     public override void AI()

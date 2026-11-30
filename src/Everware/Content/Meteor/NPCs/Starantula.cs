@@ -1,11 +1,9 @@
-﻿using Daybreak.Common.Mathematics;
-using Everware.Common.Systems;
+﻿using Everware.Common.Systems;
 using Everware.Content.Base.NPCs;
 using Everware.Utils;
 using System.Collections.Generic;
 using System.IO;
 using Terraria.ID;
-using static Everware.Core.AssetReferences.Assets.Textures.Meteor.NPCs;
 
 namespace Everware.Content.Meteor.NPCs;
 
@@ -45,8 +43,8 @@ internal class Starantula : EverNPC
     }
 
 
-    private Vector2 HangingPosition 
-    { 
+    private Vector2 HangingPosition
+    {
         get => new Vector2(NPC.ai[0], NPC.ai[1]);
         set
         {
@@ -90,9 +88,9 @@ internal class Starantula : EverNPC
         MaxDistance = reader.ReadSingle();
     }
 
-    public override float SpawnChance(NPCSpawnInfo spawnInfo)
+    public override float SpawnChance(NPC.Spawner spawner)
     {
-        return spawnInfo.Player.InModBiome<MeteorBiome>() ? 0.05f : 0f;
+        return spawner.Player.InModBiome<MeteorBiome>() ? 0.05f : 0f;
     }
 
     public override void OnSpawn(IEntitySource source)
@@ -157,7 +155,7 @@ internal class Starantula : EverNPC
             AIPosition = NPC.Center - PREFERRED_HANG_LENGTH * Vector2.UnitY;
             HangingPosition = NPC.Center;
             NPC.netUpdate = true;
-            return BehaviorState.HangAndFollowTarget; 
+            return BehaviorState.HangAndFollowTarget;
         }
 
         return BehaviorState.WaitInGroundToAmbush;
@@ -244,7 +242,7 @@ internal class Starantula : EverNPC
         GrappledMeteor.velocity = Vector2.Zero;
         GrappledMeteor.ai[3] = 1; // lobotomize meteor head
         GrappledMeteor.damage = 0;
-        
+
         var playerPosition = Main.player[NPC.target].Center;
         var toTarget = (playerPosition - GrappledMeteor.Center).SafeNormalize(Vector2.Zero);
 
@@ -407,13 +405,13 @@ internal class Starantula : EverNPC
 
     public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
     {
-        if (NPC.IsABestiaryIconDummy) drawColor = Color.White;        
+        if (NPC.IsABestiaryIconDummy) drawColor = Color.White;
 
         if (GrappledMeteor != null)
             if (MeteorPosition.Z < 0 && GrappledMeteor.active)
                 MeteorHeadRework.Draw(GrappledMeteor, Main.screenPosition,
                     Lighting.GetColor(GrappledMeteor.Center.ToTileCoordinates()));
-        
+
         if (State != 2 && State != 3)
         {
             DrawSpiderBody(spriteBatch, screenPos, drawColor);
@@ -464,7 +462,7 @@ internal class Starantula : EverNPC
             return false;
         }
 
-        points = new List<Vector2>();
+        points = [];
 
         var velocity = MeteorPosition - OldMeteorPosition;
         interpolant = Easing.InOutSine(MathHelper.Clamp((Timer) / (THROW_DELAY), 0, 1));
@@ -494,8 +492,8 @@ internal class Starantula : EverNPC
         });
 
         DrawSpiderBody(spriteBatch, screenPos, drawColor);
-        
-        
+
+
         if (GrappledMeteor != null)
             if (MeteorPosition.Z >= 0 && GrappledMeteor.active)
                 MeteorHeadRework.Draw(GrappledMeteor, Main.screenPosition,

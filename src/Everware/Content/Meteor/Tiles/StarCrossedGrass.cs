@@ -95,7 +95,7 @@ public class StarCrossedGrassTile : EverTile
         TileID.Sets.NeedsGrassFramingDirt[Type] = ModContent.TileType<CharredSoilTile>();
     }
     //foliage growth
-    public override void RandomUpdate(int i, int j)
+    public override void RandomUpdate(int i, int j, bool underground)
     {
         Tile tile = Main.tile[i, j];
         int grassType = tile.TileType;
@@ -271,7 +271,7 @@ public class StarCrossedGrassTile : EverTile
                 Point pp = p + new Point(i, j);
                 pp.X = (int)MathHelper.Clamp(pp.X, 0, Main.maxTilesX);
                 pp.Y = (int)MathHelper.Clamp(pp.Y, 0, Main.maxTilesY);
-            
+
                 Tile t = Main.tile[pp];
                 Tile t1 = Main.tile[p + new Point(i, j - 1)];
                 if (t.HasTile && t.TileType == Type && !t1.HasTile)

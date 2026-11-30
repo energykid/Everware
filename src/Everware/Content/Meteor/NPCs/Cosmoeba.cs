@@ -14,9 +14,9 @@ namespace Everware.Content.Meteor.NPCs;
 public class Cosmoeba : EverNPC
 {
     public ParticleLayer FizzLayer = new();
-    public override float SpawnChance(NPCSpawnInfo spawnInfo)
+    public override float SpawnChance(NPC.Spawner spawner)
     {
-        return spawnInfo.Player.InModBiome<MeteorBiome>() ? 0.25f : 0f;
+        return spawner.Player.InModBiome<MeteorBiome>() ? 0.25f : 0f;
     }
     public override string Texture => "Everware/Assets/Textures/Meteor/NPCs/CosmoebaBody";
     public override Vector2 Size => new Vector2(42, 42);
@@ -425,7 +425,7 @@ public class Cosmoeba : EverNPC
         {
             for (int i = 0; i < 4; i++)
             {
-                new TextureSparkParticle(NPC.Center, new Vector2(Main.rand.NextFloat(-6f, 6f), Main.rand.NextFloat(-6f, 6f)), Main.rand.NextFloat(MathHelper.TwoPi), 
+                new TextureSparkParticle(NPC.Center, new Vector2(Main.rand.NextFloat(-6f, 6f), Main.rand.NextFloat(-6f, 6f)), Main.rand.NextFloat(MathHelper.TwoPi),
                     "Everware/Assets/Textures/Meteor/NPCs/CosmoebaBubbles", new Vector2(Main.rand.NextFloat(1f, 2f)), new Vector2(15), Color.White)
                 {
                     FrameCount = new Vector2(2, 1),

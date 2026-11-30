@@ -1,5 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using Terraria.Graphics;
 using Terraria.ID;
 
@@ -98,7 +97,7 @@ public class ScreenEffectsPlayer : ModPlayer
     public float screenPositionIncrement = 0f;
     public bool shouldScreenPositionDecrement = false;
     public Vector2 screenPosition = Vector2.Zero;
-    public override void ModifyZoom(ref float zoom)
+    public override void ModifyZoom(ref float panFactor, ref bool needsMouseRight)
     {
         screenZoom = MathHelper.Lerp(screenZoom, 0f, 0.1f);
     }

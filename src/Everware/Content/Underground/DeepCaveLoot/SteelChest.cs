@@ -1,14 +1,17 @@
 ﻿using Everware.Content.Base.Items;
+using Everware.Content.Base.Tiles;
 using System.Collections.Generic;
 using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ObjectData;
-using TileHelper.Content.Tiles;
 
 namespace Everware.Content.Underground.DeepCaveLoot;
 
-public class SteelChestTile : ChestTile
+public class SteelChestTile : ChestTemplate
 {
+    protected override int ChestKeyItemId => ItemID.GoldenKey;
+    protected override bool CanBeLocked => true;
+
     public override bool RightClick(int i, int j)
     {
         var p16 = TileObjectData.TopLeft(i, j);
@@ -42,7 +45,6 @@ public class SteelChestTile : ChestTile
             if (i == localPlayer.chestX && j == localPlayer.chestY && localPlayer.chest >= 0)
             {
                 localPlayer.chest = -1;
-                Recipe.FindRecipes();
                 SoundEngine.PlaySound(in SoundID.MenuClose);
             }
             else
@@ -74,8 +76,6 @@ public class SteelChestTile : ChestTile
                     SoundEngine.PlaySound((localPlayer.chest < 0) ? SoundID.MenuOpen : SoundID.MenuTick);
                     localPlayer.OpenChest(i, j, num);
                 }
-
-                Recipe.FindRecipes();
             }
         }
 
@@ -99,8 +99,6 @@ public class SteelChestTile : ChestTile
         TileID.Sets.GeneralPlacementTiles[Type] = false;
 
         AddMapEntry(new Color(84, 99, 169));
-
-        MakeLocked(ItemID.GoldenKey);
     }
     public override bool IsLockedChest(int i, int j) => Main.tile[i, j] != null && Main.tile[i, j].TileFrameX > 18;
 

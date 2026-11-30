@@ -2,10 +2,6 @@
 using Everware.Content.Base.Items;
 using Everware.Content.Quarry.Tiles;
 using Everware.Core.Projectiles;
-using Microsoft.Xna.Framework.Graphics;
-using System;
-using System.Collections.Generic;
-using Terraria.DataStructures;
 using Terraria.ID;
 using Terraria.Localization;
 
@@ -162,6 +158,7 @@ public class RebukerBolt : EverProjectile
         Projectile.timeLeft = 1000;
         Projectile.friendly = true;
         Projectile.DamageType = DamageClass.Ranged;
+        Projectile.drawLayer = ProjectileDrawLayerID.BehindNPCsAndTiles;
     }
     public override void NetOnSpawn()
     {
@@ -207,10 +204,6 @@ public class RebukerBolt : EverProjectile
         }
 
         Projectile.ai[0]++;
-    }
-    public override void DrawBehind(int index, List<int> behindNPCsAndTiles, List<int> behindNPCs, List<int> behindProjectiles, List<int> overPlayers, List<int> overWiresUI)
-    {
-        behindNPCsAndTiles.Add(index);
     }
     public override bool OnTileCollide(Vector2 oldVelocity)
     {

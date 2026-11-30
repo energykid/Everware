@@ -19,9 +19,9 @@ public class SpectralSnail : EverNPC
             BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Biomes.Meteor,
             new FlavorTextBestiaryInfoElement("Mods.Everware.Bestiary.SpectralSnail"));
     }
-    public override float SpawnChance(NPCSpawnInfo spawnInfo)
+    public override float SpawnChance(NPC.Spawner spawner)
     {
-        return spawnInfo.Player.InModBiome<MeteorBiome>() ? 0.15f : 0f;
+        return spawner.Player.InModBiome<MeteorBiome>() ? 0.15f : 0f;
     }
 
     public override string Texture => "Everware/Assets/Textures/Meteor/NPCs/SpectralSnail";
@@ -82,12 +82,12 @@ public class SpectralSnail : EverNPC
 
         float posY = Math.Min((NPC.Center + new Vector2(-60, 0)).Grounded().Y, Math.Min(NPC.Center.Grounded().Y, (NPC.Center + new Vector2(60, 0)).Grounded().Y));
         posY -= 100;
-        
+
         NPC.velocity.X = 0.5f;
         NPC.velocity.Y = MathHelper.Lerp(NPC.velocity.Y, MathHelper.Lerp(NPC.Center.Y, posY, 0.005f) - NPC.Center.Y, 0.01f);
 
         NPC.rotation = NPC.direction * NPC.velocity.Y;
-        
+
         NPC.direction = MathF.Sign(NPC.velocity.X);
         NPC.spriteDirection = NPC.direction;
 
@@ -146,8 +146,8 @@ public class SpectralSnail : EverNPC
         shader.Apply();
 
         Main.spriteBatch.Begin(sb with { CustomEffect = shader.Shader });
-        Main.EntitySpriteDraw(asset.Value, NPC.Center - screenPos, NPC.frame, drawColor.MultiplyRGBA(new (NPC.Opacity, NPC.Opacity, NPC.Opacity, NPC.Opacity)), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects);
-        Main.EntitySpriteDraw(asset2.Value, NPC.Center - screenPos, NPC.frame, Color.White.MultiplyRGBA(new (NPC.Opacity, NPC.Opacity, NPC.Opacity, NPC.Opacity)), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects);
+        Main.EntitySpriteDraw(asset.Value, NPC.Center - screenPos, NPC.frame, drawColor.MultiplyRGBA(new(NPC.Opacity, NPC.Opacity, NPC.Opacity, NPC.Opacity)), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects);
+        Main.EntitySpriteDraw(asset2.Value, NPC.Center - screenPos, NPC.frame, Color.White.MultiplyRGBA(new(NPC.Opacity, NPC.Opacity, NPC.Opacity, NPC.Opacity)), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects);
 
         Main.spriteBatch.Restart(sb);
         return false;

@@ -22,9 +22,8 @@ public class CosmoebaExplosion : EverExplosionProjectile
         modifiers.HitDirectionOverride = Math.Sign(target.Center.X - Projectile.Center.X);
         base.ModifyHitPlayer(target, ref modifiers);
     }
-    public override bool PreDraw(ref Color lightColor)
+    public override bool PreDraw(Player player, ref Color lightColor)
     {
-        
         var asset = Assets.Textures.Meteor.NPCs.CosmoebaExplosion.Asset;
 
         var fr = asset.Frame(1, FrameCount, 0, Projectile.frame);

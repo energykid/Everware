@@ -1,13 +1,5 @@
 using Everware.Config;
 using Everware.Content.Base.Items;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using Everware.Common;
-using Everware.Common.Systems;
-using Everware.Content.Base;
-using Everware.Core;
-using Everware.Utils;
 using Terraria.ID;
 
 namespace Everware.Content.Meteor.Items;
@@ -22,6 +14,15 @@ public class MeteorHelmet : EverEquipmentItem
     public override int DuplicationAmount => 1;
     public override int Rarity => 5;
 
+    public override void SetStaticDefaults()
+    {
+        base.SetStaticDefaults();
+        AddArmorSet(Type,
+            ModContent.ItemType<MeteorJacket>(),
+            ModContent.ItemType<MeteorBoots>(),
+            Mods.Everware.Items.MeteorHelmet.SetBonus.GetText());
+    }
+
     public override void SetDefaults()
     {
         base.SetDefaults();
@@ -29,16 +30,10 @@ public class MeteorHelmet : EverEquipmentItem
         Item.value = Sell.Gold(1) + Sell.Silver(25);
     }
 
-    public override void UpdateArmorSet(Player player)
+    public override void UpdateArmorSet(Player player, ArmorSetBonus armorSetBonus)
     {
-        base.UpdateArmorSet(player);
+        base.UpdateArmorSet(player, armorSetBonus);
         player.GetModPlayer<MeteorCruiserPlayer>().MeteorSetBonus = true;
-        player.setBonus = Mods.Everware.Items.MeteorHelmet.SetBonus.GetTextValue();
-    }
-
-    public override bool IsArmorSet(Item head, Item body, Item legs)
-    {
-        return head.type == Type && body.type == ModContent.ItemType<MeteorJacket>() && legs.type == ModContent.ItemType<MeteorBoots>();
     }
 
     public override void Load()

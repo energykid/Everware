@@ -2,7 +2,6 @@
 using Everware.Content.Base.Items;
 using Everware.Content.Kiln.Tiles;
 using Everware.Content.Kiln.Visual;
-using Everware.Core;
 using Everware.Utils;
 using System.IO;
 using Terraria.ID;
@@ -16,6 +15,15 @@ public class KilnstoneHelmet : EverItem
     public override string Texture => "Everware/Assets/Textures/Kiln/KilnstoneHelmet";
     public override int DuplicationAmount => 1;
     public override int Rarity => ItemRarityID.Green;
+
+    public override void SetStaticDefaults()
+    {
+        base.SetStaticDefaults();
+        AddArmorSet(Type,
+            ModContent.ItemType<KilnstoneBrickplate>(),
+            ModContent.ItemType<KilnstoneChausses>(),
+            Mods.Everware.Items.KilnstoneHelmet.SetBonus.GetText());
+    }
 
     public override void SetDefaults()
     {
@@ -32,14 +40,10 @@ public class KilnstoneHelmet : EverItem
         recipe.Register();
     }
 
-    public override bool IsArmorSet(Item head, Item body, Item legs)
+    public override void UpdateArmorSet(Player player, ArmorSetBonus armorSetBonus)
     {
-        return head.type == ModContent.ItemType<KilnstoneHelmet>() && body.type == ModContent.ItemType<KilnstoneBrickplate>() && legs.type == ModContent.ItemType<KilnstoneChausses>();
-    }
-    public override void UpdateArmorSet(Player player)
-    {
+        base.UpdateArmorSet(player, armorSetBonus);
         player.GetModPlayer<KilnstoneSetBonus>().kilnstoneSetBonus = true;
-        player.setBonus = LocalizationReferences.Mods.Everware.Items.KilnstoneHelmet.SetBonus.GetTextValue();
     }
 }
 [AutoloadEquip(EquipType.Body)]

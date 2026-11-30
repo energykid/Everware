@@ -3,7 +3,7 @@
     <PropertyGroup>
         <TmlBuildUseDefaultModImpl>true</TmlBuildUseDefaultModImpl>
         <TargetFramework>net10.0</TargetFramework>
-        <TmlVersion>dev</TmlVersion>
+        <TmlVersion>steam</TmlVersion>
     </PropertyGroup>
 
     <!-- Daybreak -->

@@ -1,10 +1,6 @@
 ﻿using Everware.Content.Base.ParticleSystem;
 using Everware.Core.Projectiles;
 using Everware.Utils;
-using Microsoft.Xna.Framework.Graphics;
-using ReLogic.Content;
-using System;
-using System.Collections.Generic;
 using System.IO;
 using Terraria.ID;
 
@@ -25,6 +21,7 @@ public class ManaSpike : EverProjectile
         Projectile.DamageType = DamageClass.Magic;
         Projectile.hide = true;
         Projectile.penetrate = -1;
+        Projectile.drawLayer = ProjectileDrawLayerID.BehindNPCsAndTiles;
     }
     public override void SendExtraAI(BinaryWriter writer)
     {
@@ -102,10 +99,6 @@ public class ManaSpike : EverProjectile
     public override bool? CanCutTiles()
     {
         return Projectile.ai[0] < Projectile.ai[1];
-    }
-    public override void DrawBehind(int index, List<int> behindNPCsAndTiles, List<int> behindNPCs, List<int> behindProjectiles, List<int> overPlayers, List<int> overWiresUI)
-    {
-        behindNPCsAndTiles.Add(index);
     }
     public override bool PreDraw(Player player, ref Color lightColor)
     {

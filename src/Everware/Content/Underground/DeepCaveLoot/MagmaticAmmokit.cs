@@ -2,7 +2,6 @@
 using Everware.Content.Misc.Particles;
 using Everware.Core.Projectiles;
 using Everware.Utils;
-using System.Collections.Generic;
 using Terraria.ID;
 
 namespace Everware.Content.Underground.DeepCaveLoot;
@@ -70,6 +69,7 @@ public class MagmaticExplosion : EverProjectile
         Projectile.penetrate = -1;
         Projectile.usesLocalNPCImmunity = true;
         Projectile.localNPCHitCooldown = 70;
+        Projectile.drawLayer = ProjectileDrawLayerID.BehindNPCs;
     }
     public override void ModifyDamageHitbox(ref Rectangle hitbox)
     {
@@ -121,11 +121,6 @@ public class MagmaticExplosion : EverProjectile
         }
 
         if (Projectile.ai[0] > 8) Projectile.Kill();
-    }
-    public override void DrawBehind(int index, List<int> behindNPCsAndTiles, List<int> behindNPCs, List<int> behindProjectiles, List<int> overPlayers, List<int> overWiresUI)
-    {
-        behindNPCs.Add(index);
-        base.DrawBehind(index, behindNPCsAndTiles, behindNPCs, behindProjectiles, overPlayers, overWiresUI);
     }
     public override bool PreDraw(Player player, ref Color lightColor)
     {

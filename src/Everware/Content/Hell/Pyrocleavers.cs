@@ -1,7 +1,6 @@
 ﻿using Everware.Content.Base.Items;
 using Everware.Core.Projectiles;
 using Everware.Utils;
-using System.Collections.Generic;
 using Terraria.ID;
 
 namespace Everware.Content.Hell;
@@ -39,6 +38,7 @@ public class PyrocleaverProjectile : EverProjectile
         Projectile.penetrate = -1;
         Projectile.extraUpdates = 4;
         SlashOpacity = 1f;
+        Projectile.drawLayer = ProjectileDrawLayerID.BehindNPCsAndTiles;
     }
     public override bool TileCollideStyle(ref int width, ref int height, ref bool fallThrough, ref Vector2 hitboxCenterFrac)
     {
@@ -134,10 +134,6 @@ public class PyrocleaverProjectile : EverProjectile
             Projectile.tileCollide = false;
         }
         return false;
-    }
-    public override void DrawBehind(int index, List<int> behindNPCsAndTiles, List<int> behindNPCs, List<int> behindProjectiles, List<int> overPlayers, List<int> overWiresUI)
-    {
-        behindNPCsAndTiles.Add(index);
     }
     float SlashOpacity = 0f;
     public override bool PreDraw(Player player, ref Color lightColor)

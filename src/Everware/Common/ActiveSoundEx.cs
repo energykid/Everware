@@ -1,6 +1,5 @@
 ﻿using MonoMod.Cil;
 using ReLogic.Utilities;
-using GoldMeridian.CodeAnalysis;
 
 namespace Everware.Common;
 

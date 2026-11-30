@@ -3,7 +3,6 @@ using Everware.Content.Base.Items;
 using Everware.Content.Base.Tiles.TileData;
 using Everware.Content.Quarry.Tiles;
 using Everware.Content.Quarry.Visual;
-using Everware.Core;
 using Everware.Utils;
 using System.IO;
 using Terraria.ID;
@@ -18,13 +17,20 @@ public class RebarCrest : EverItem
     public override int DuplicationAmount => 1;
     public override int Rarity => ItemRarityID.Green;
 
+    public override void SetStaticDefaults()
+    {
+        base.SetStaticDefaults();
+        AddArmorSet(Type,
+            ModContent.ItemType<RebarGridmail>(),
+            ModContent.ItemType<RebarSandals>(),
+            Mods.Everware.Items.RebarCrest.SetBonus.GetText());
+    }
     public override void SetDefaults()
     {
         base.SetDefaults();
         Item.DefaultToArmor(1);
         Item.value = Sell.Silver(30);
     }
-
     public override void AddRecipes()
     {
         Recipe recipe = CreateRecipe(1);
@@ -33,23 +39,10 @@ public class RebarCrest : EverItem
         recipe.Register();
     }
 
-    public override bool IsArmorSet(Item head, Item body, Item legs)
+    public override void UpdateArmorSet(Player player, ArmorSetBonus armorSetBonus)
     {
-        return head.type == ModContent.ItemType<RebarCrest>() && body.type == ModContent.ItemType<RebarGridmail>() && legs.type == ModContent.ItemType<RebarSandals>();
-    }
-    public override void UpdateArmorSet(Player player)
-    {
+        base.UpdateArmorSet(player, armorSetBonus);
         player.GetModPlayer<RebarSetBonus>().rebarSetBonus = true;
-        player.setBonus = LocalizationReferences.Mods.Everware.Items.RebarCrest.SetBonus.GetTextValue();
-    }
-
-    public override void SetStaticDefaults()
-    {
-        if (!Main.dedServ)
-        {
-            var equipSlot = EquipLoader.GetEquipSlot(Mod, Name, EquipType.Head);
-            ArmorIDs.Head.Sets.DrawFullHair[equipSlot] = true;
-        }
     }
 }
 [AutoloadEquip(EquipType.Body)]
