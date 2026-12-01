@@ -35,6 +35,10 @@ public class KilnBrickPlatformPlaced : ModTile
         TileObjectData.newTile.UsesCustomCanPlace = false;
         TileObjectData.newTile.LavaDeath = true;
         TileObjectData.addTile(Type);
+        
+        SoundStyle style = Assets.Sounds.Tile.KilnstoneHit.Asset;
+        style.PitchRange = (-0.3f, -0.1f);
+        HitSound = style;
     }
 
     public override void PostSetDefaults() => Main.tileNoSunLight[Type] = false;

@@ -21,10 +21,19 @@ public class WeldingStation : EverMultitile
         TileObjectData.newTile.DrawYOffset = 6;
 
         TileObjectData.addTile(Type);
-
+        
         AnimationFrameHeight = 3 * 18;
 
         AddMapEntry(new Color(101, 101, 101), Language.GetText("Mods.Everware.Items.WeldingStationItem.DisplayName"));
+    }
+
+    public override void MouseOver(int i, int j)
+    {
+        Player player = Main.LocalPlayer;
+
+        player.noThrow = 2;
+        player.cursorItemIconEnabled = true;
+        player.cursorItemIconID = ModContent.ItemType<WeldingStationItem>();
     }
 
     public override void AnimateTile(ref int frame, ref int frameCounter)

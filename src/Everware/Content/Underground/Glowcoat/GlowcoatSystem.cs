@@ -75,7 +75,7 @@ public class GlowcoatSystem : ModSystem
             Main.spriteBatch.End(out var sb);
 
             var target = ScreenspaceTargetProvider.Shared.Create(Main.graphics.GraphicsDevice, (w, h) =>
-                (Main.tileTarget.Texture.Width / 2, Main.tileTarget.Texture.Height / 2));
+                (Main.tileTarget.Texture.Width, Main.tileTarget.Texture.Height));
 
             Color color = AllColors[ki];
             using (target.Scope(clearColor: Color.Transparent))
@@ -125,7 +125,7 @@ public class GlowcoatSystem : ModSystem
             }
 
             var blurEffect = Assets.Effects.Misc.Blur.CreateEffect();
-            blurEffect.Parameters.Radius = 0.005f + (0.005f + (float)(Math.Sin(GlobalTimer.Value / 40f) * 0.002f));
+            blurEffect.Parameters.Radius = 0.005f + (float)(Math.Sin(GlobalTimer.Value / 40f) * 0.002f);
             blurEffect.Apply();
 
             Main.spriteBatch.Begin(sb with { CustomEffect = blurEffect.Shader, BlendState = Main._multiplyBlendState });

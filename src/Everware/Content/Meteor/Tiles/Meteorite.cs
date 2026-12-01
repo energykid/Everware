@@ -57,13 +57,6 @@ public class Meteorite : EverTile
         }
     }
 
-    public override void WalkDust(ref int dustType, ref bool makeDust, ref Color color)
-    {
-        dustType = ModContent.DustType<MeteorScorchDust>();
-        makeDust = true;
-        base.WalkDust(ref dustType, ref makeDust, ref color);
-    }
-
     public override void ExtraDrawSingleTile(int i, int j)
     {
         var asset = Assets.Textures.Meteor.Tiles.MeteoriteTile.Asset;

@@ -45,6 +45,10 @@ public class KilnMusicBoxPlaced : ModTile
         TileObjectData.newTile.DrawYOffset = 2;
         TileObjectData.newTile.StyleLineSkip = 2;
         TileObjectData.addTile(Type);
+        
+        SoundStyle style = Assets.Sounds.Tile.KilnstoneHit.Asset;
+        style.PitchRange = (-0.1f, 0.1f);
+        HitSound = style;
 
         AddMapEntry(new Color(191, 142, 111), Language.GetText("ItemName.MusicBox"));
     }

@@ -21,15 +21,26 @@ public class ForgingKiln : EverMultitile
         base.SetStaticDefaults();
 
         AdjTiles = [TileID.Furnaces];
+        TileID.Sets.HasOutlines[Type] = true;
 
-        SoundStyle style = new SoundStyle("Everware/Assets/Sounds/Tile/KilnstoneHit");
-        AddMapEntry(new Color(151, 62, 59), Language.GetText("Mods.Everware.Items.ForgingKilnItem.DisplayName"));
+        SoundStyle style = Assets.Sounds.Tile.KilnstoneHit.Asset;
         style.PitchRange = (-0.3f, -0.1f);
         HitSound = style;
+        
+        AddMapEntry(new Color(151, 62, 59), Language.GetText("Mods.Everware.Items.ForgingKilnItem.DisplayName"));
         Main.tileNoAttach[Type] = true;
         Main.tileFrameImportant[Type] = true;
     }
+    
+    public override void MouseOver(int i, int j)
+    {
+        Player player = Main.LocalPlayer;
 
+        player.noThrow = 2;
+        player.cursorItemIconEnabled = true;
+        player.cursorItemIconID = ModContent.ItemType<ForgingKilnItem>();
+    }
+    
     public override void DrawEffects(int i, int j, SpriteBatch spriteBatch, ref TileDrawInfo drawData)
     {
         if (drawData.tileFrameX == 0 && drawData.tileFrameY == 0)
