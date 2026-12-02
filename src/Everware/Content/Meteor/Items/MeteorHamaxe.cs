@@ -14,7 +14,7 @@ public class MeteorHamaxe : EverWeaponItem
     {
         base.SetDefaults();
         Item.CloneDefaults(ItemID.MeteorHamaxe);
-        Item.noUseGraphic = true;
+        Item.noUseGraphic = false;
     }
 
     public override void UseStyle(Player player, Rectangle heldItemFrame)
@@ -33,19 +33,27 @@ public class MeteorHamaxe : EverWeaponItem
         dust.noGravity = true;
         dust.noLight = true;
         dust.scale = 1f;
-        base.UseAnimation(player);
+        
+        Lighting.AddLight(player.Center + new Vector2(20, -20).RotatedBy(player.itemRotation), Color.OrangeRed.ToVector3() * 0.75f);
+
+        base.UseStyle(player, heldItemFrame);
     }
 
     public override bool UseCustomDraw => true;
     public override void CustomDraw(Player player, float direction)
     {
-        Rectangle fr = Asset.Frame();
         var Glow = Assets.Textures.Meteor.Items.MeteorHamaxe_Glow.Asset;
 
+        Rectangle fr = Asset.Frame();
+        
         Color col = Lighting.GetColor((player.Center / 16).ToPoint());
+        
+        Main.NewText("A");
+        
+        Main.EntitySpriteDraw(Asset.Value, Vector2.Zero, fr, Color.White, 0f, Vector2.Zero, 1f, SpriteEffects.None);
+        
         Main.EntitySpriteDraw(Asset.Value, player.itemLocation - Main.screenPosition + new Vector2(0, player.gfxOffY), fr, col, player.itemRotation, new Vector2(player.direction == 1 ? 0 : fr.Width, fr.Height), 1f, player.direction == 1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally);
         Main.EntitySpriteDraw(Glow.Value, player.itemLocation - Main.screenPosition + new Vector2(0, player.gfxOffY), fr, Color.Lerp(Color.OrangeRed.MultiplyRGBA(new(1f, 1f, 1f, 0f)), Color.White, col.Lightness / 255f), player.itemRotation, new Vector2(player.direction == 1 ? 0 : fr.Width, fr.Height), 1f, player.direction == 1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally);
         
-        Lighting.AddLight(player.Center + new Vector2(20, -20).RotatedBy(player.itemRotation), Color.OrangeRed.ToVector3() * 0.5f);
-    }
+        }
 }

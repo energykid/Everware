@@ -3,6 +3,7 @@ using Everware.Content.Base.NPCs;
 using Everware.Utils;
 using System.Collections.Generic;
 using System.IO;
+using Everware.Content.Base;
 using Terraria.GameContent.Bestiary;
 using Terraria.ID;
 
@@ -157,6 +158,8 @@ internal class Starantula : EverNPC
         NPC.TargetClosest();
 
         float aggroRange = 5 * 16;
+        
+        Timer = 20f + (float)(Math.Sin(GlobalTimer.Value / 20f));
 
         if (NPC.HasValidTarget && Main.player[NPC.target].Center.DistanceSQ(NPC.Center) <= aggroRange * aggroRange)
         {

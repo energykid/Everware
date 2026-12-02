@@ -12,6 +12,7 @@ using Terraria.ID;
 
 namespace Everware.Content.Reliquary.ChiseledStatues;
 
+// TODO: (1.4.5 Port) Fix tile clusters crashing when spawned
 public sealed class TileCluster : EverProjectile
 {
     public override void Load()
@@ -70,7 +71,6 @@ public sealed class TileCluster : EverProjectile
         TileDrawInfo DrawData
     );
 
-    // TODO
     public override string Texture => Assets.Textures.Reliquary.ChiseledStatues.CrystalHeartStatue.KEY;
 
     public override void SetDefaults()

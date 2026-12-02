@@ -44,7 +44,6 @@ public class EverCustomDrawProjectile : EverProjectile
         {
             Projectile.Kill();
         }
-        player.heldProj = Projectile.whoAmI;
 
         if (Main.netMode != NetmodeID.Server)
         {
@@ -59,6 +58,7 @@ public class EverCustomDrawProjectile : EverProjectile
         }
 
         Projectile.netUpdate = true;
+        Owner.heldProj = Projectile.whoAmI;
     }
     public override bool? CanDamage()
     {

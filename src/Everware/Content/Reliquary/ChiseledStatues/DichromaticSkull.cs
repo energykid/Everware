@@ -99,6 +99,7 @@ public class DichromaticSkull : EverWeaponItem
         base.SetDefaults();
         Item.DefaultToBasicWeapon(27, 38, DamageClass.Magic);
         Item.autoReuse = true;
+        Item.mana = 20;
     }
     public override void CustomDraw(Player player, float direction)
     {

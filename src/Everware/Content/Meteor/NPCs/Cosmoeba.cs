@@ -424,7 +424,7 @@ public class Cosmoeba : EverNPC
         base.HitEffect(hit);
         if (NPC.life <= 0)
         {
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < 9; i++)
             {
                 new TextureSparkParticle(NPC.Center, new Vector2(Main.rand.NextFloat(-6f, 6f), Main.rand.NextFloat(-6f, 6f)), Main.rand.NextFloat(MathHelper.TwoPi),
                     "Everware/Assets/Textures/Meteor/NPCs/CosmoebaBubbles", new Vector2(Main.rand.NextFloat(1f, 2f)), new Vector2(15), Color.White)

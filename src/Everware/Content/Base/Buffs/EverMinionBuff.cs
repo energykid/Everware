@@ -2,6 +2,7 @@
 
 namespace Everware.Content.Base.Buffs;
 
+// TODO: (1.4.5 Port) Make these use 1.4.5's minion buff system
 public abstract class EverMinionBuff : ModBuff
 {
     public virtual int MinionID => 0;

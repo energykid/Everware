@@ -91,8 +91,8 @@ public class Cruiser : ModMount
     public override void SetStaticDefaults()
     {
         MountData.flightTimeMax = 0;
-        MountData.textureWidth = 114;
-        MountData.textureHeight = 74;
+        MountData.textureWidth = 118;
+        MountData.textureHeight = 66;
         MountData.backTexture = Assets.Textures.Meteor.Items.Cruiser_Back.Asset;
         MountData.backTextureGlow = Assets.Textures.Meteor.Items.Cruiser_Back_Glow.Asset;
         MountData.frontTexture = Assets.Textures.Meteor.Items.Cruiser_Front.Asset;
