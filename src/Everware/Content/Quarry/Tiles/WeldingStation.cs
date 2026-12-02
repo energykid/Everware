@@ -3,6 +3,7 @@ using Everware.Content.Base.Tiles;
 using Everware.Content.Quarry.Visual;
 using Everware.Utils;
 using Terraria.GameContent.Drawing;
+using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ObjectData;
 
@@ -15,6 +16,8 @@ public class WeldingStation : EverMultitile
     {
         Main.tileSolid[Type] = false;
         Main.tileFrameImportant[Type] = true;
+        
+        TileID.Sets.HasOutlines[Type] = true;
 
         TileObjectData.newTile.CopyFrom(TileObjectData.Style6x3);
 

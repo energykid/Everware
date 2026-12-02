@@ -434,7 +434,6 @@ public class Cosmoeba : EverNPC
                     Pixelated = true,
                     UpdateFunction = P => { if (P.Scale.X < 0.3f) P.Kill(); }
                 }.Spawn();
-                Main.NewText("A");
             }
         }
     }

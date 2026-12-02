@@ -397,6 +397,11 @@ Items: {
 		// DisplayName: Hungrimoire
 		// Tooltip: Conjure a wave of teeth from the ground
 	}
+
+	SpaceGun: {
+		// DisplayName: Space Gun
+		// Tooltip: ""
+	}
 }
 
 Biomes: {

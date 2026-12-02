@@ -1,4 +1,5 @@
 using Everware.Common.Colors;
+using Everware.Config;
 using Everware.Content.Base.Items;
 using Terraria.ID;
 
@@ -6,6 +7,8 @@ namespace Everware.Content.Meteor.Items;
 
 public class MeteorHamaxe : EverWeaponItem
 {
+    public override int VanillaID => ItemID.MeteorHamaxe;
+    public override bool ReplacementCondition => StyleSettings.MeteorSetEnabled;
     public override string Texture => "Everware/Assets/Textures/Meteor/Items/MeteorHamaxe";
     public override void SetDefaults()
     {

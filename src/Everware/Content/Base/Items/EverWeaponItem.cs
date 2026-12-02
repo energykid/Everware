@@ -46,25 +46,20 @@ public abstract class EverWeaponItem : EverItem
         return MeterFill >= 1f;
     }
 
-    public override void Load()
-    {
-        On_PlayerDrawLayers.DrawHeldProj += CustomItemDraws;
-    }
 
-    private void CustomItemDraws(On_PlayerDrawLayers.orig_DrawHeldProj orig, PlayerDrawSet drawinfo, Projectile proj)
+    public override bool ModifyItemDraw(ref PlayerDrawSet drawInfo, ref DrawData drawData, ref DrawData? coloredDrawData,
+        ref DrawData? glowMaskDrawData)
     {
-        orig(drawinfo, proj);
-
-        Player plr = drawinfo.drawPlayer;
+        Player plr = drawInfo.drawPlayer;
         if (UseCustomDraw && plr.ItemAnimationActive && plr.HeldItem.type == Item.type)
         {
-            CustomDraw(drawinfo.drawPlayer, drawinfo.drawPlayer.AngleTo(drawinfo.drawPlayer.GetModPlayer<NetworkPlayer>().MousePosition));
+            Main.spriteBatch.Begin();
+            
+            CustomDraw(plr, plr.AngleTo(plr.GetModPlayer<NetworkPlayer>().MousePosition));
+            
+            Main.spriteBatch.End();
         }
-    }
-
-    public override void Unload()
-    {
-        On_PlayerDrawLayers.DrawHeldProj -= CustomItemDraws;
+        return base.ModifyItemDraw(ref drawInfo, ref drawData, ref coloredDrawData, ref glowMaskDrawData);
     }
 
     public virtual void CustomDraw(Player player, float direction) { }
