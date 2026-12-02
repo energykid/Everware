@@ -46,22 +46,6 @@ public abstract class EverWeaponItem : EverItem
         return MeterFill >= 1f;
     }
 
-
-    public override bool ModifyItemDraw(ref PlayerDrawSet drawInfo, ref DrawData drawData, ref DrawData? coloredDrawData,
-        ref DrawData? glowMaskDrawData)
-    {
-        Player plr = drawInfo.drawPlayer;
-        if (UseCustomDraw && plr.ItemAnimationActive && plr.HeldItem.type == Item.type)
-        {
-            Main.spriteBatch.Begin();
-            
-            CustomDraw(plr, plr.AngleTo(plr.GetModPlayer<NetworkPlayer>().MousePosition));
-            
-            Main.spriteBatch.End();
-        }
-        return base.ModifyItemDraw(ref drawInfo, ref drawData, ref coloredDrawData, ref glowMaskDrawData);
-    }
-
     public virtual void CustomDraw(Player player, float direction) { }
     public virtual bool UseCustomDraw => false;
 
@@ -113,6 +97,7 @@ public abstract class EverWeaponItem : EverItem
                 Projectile proj = Projectile.NewProjectileDirect(new EntitySource_Parent(player), player.Center, Vector2.Zero, ModContent.ProjectileType<EverCustomDrawProjectile>(),
                     0, 0f, player.whoAmI);
                 (proj.ModProjectile as EverCustomDrawProjectile).itemType = Item.type;
+                (proj.ModProjectile as EverCustomDrawProjectile).customDraw = CustomDraw;
                 proj.damage = 0;
                 proj.netUpdate = true;
             }

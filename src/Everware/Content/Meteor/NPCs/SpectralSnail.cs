@@ -42,7 +42,6 @@ public class SpectralSnail : EverNPC
         base.SetDefaults();
         NPC.width = 156;
         NPC.height = 70;
-        NPC.damage = 14;
         NPC.defense = 6;
         NPC.noGravity = true;
         NPC.noTileCollide = true;
@@ -87,6 +86,7 @@ public class SpectralSnail : EverNPC
         NPC.velocity.Y = MathHelper.Lerp(NPC.velocity.Y, MathHelper.Lerp(NPC.Center.Y, posY, 0.005f) - NPC.Center.Y, 0.01f);
 
         NPC.rotation = NPC.direction * NPC.velocity.Y;
+        NPC.rotation = MathHelper.Clamp(NPC.rotation, -1f, 1f);
 
         NPC.direction = MathF.Sign(NPC.velocity.X);
         NPC.spriteDirection = NPC.direction;

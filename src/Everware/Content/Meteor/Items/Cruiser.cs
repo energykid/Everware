@@ -156,52 +156,56 @@ public class Cruiser : ModMount
         ref Vector2 drawPosition, ref Rectangle frame, ref Color drawColor, ref Color glowColor, ref float rotation,
         ref SpriteEffects spriteEffects, ref Vector2 drawOrigin, ref float drawScale, float shadow)
     {
+        
         drawOrigin.Y += 19;
         spriteEffects = drawPlayer.GetModPlayer<MeteorCruiserPlayer>().Direction > 0 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
-        
-        var asset = Assets.Textures.Meteor.Items.MeteorCruiser_TrailMask.Asset;
-        var asset2 = Assets.Textures.Meteor.Items.MeteorCruiser_TrailTexture.Asset;
-        
-        Main.spriteBatch.End(out var sb);
-        
-        vl += 0.04f + (Math.Abs(drawPlayer.velocity.X) / 2000f);
-        
-        var eff = Assets.Effects.Meteor.Items.MeteorCruiserTrail.CreateEffect();
-        eff.Parameters.FillTexture = asset2.Value;
-        eff.Parameters.Resolution = new Vector2(asset.Width() / asset2.Width(), 1);
-        eff.Parameters.Time = -vl;
-        eff.Apply();
-        
-        var pool = RenderTargetPool.Shared.Rent(Main.graphics.GraphicsDevice, asset.Width(), asset.Height());
 
-        using (pool.Scope(clearColor: Color.Transparent))
+        if (drawPlayer.immuneAlpha < 10)
         {
-            Main.spriteBatch.Begin(sb with {CustomEffect = eff.Shader, SamplerState = Main.DefaultSamplerState});
-
-            Main.spriteBatch.Draw(asset.Value, pool.Target.Bounds, Color.White);
+            var asset = Assets.Textures.Meteor.Items.MeteorCruiser_TrailMask.Asset;
+            var asset2 = Assets.Textures.Meteor.Items.MeteorCruiser_TrailTexture.Asset;
             
-            Main.spriteBatch.End();
-        }
-        
-        Main.spriteBatch.Begin(sb);
-        
-        if (drawPlayer.GetModPlayer<MeteorCruiserPlayer>().OldPositions.Count > 2)
-        {
-            List<Vector2> v2s = PrimitiveBuilder.TrailFrom(drawPlayer.GetModPlayer<MeteorCruiserPlayer>().OldPositions, _ => 1f, out List<Vector2> texcoords, 20f);
-            List<Color> colors = new List<Color>();
-            for (int i = 0; i < v2s.Count; i++)
+            Main.spriteBatch.End(out var sb);
+            
+            vl += 0.04f + (Math.Abs(drawPlayer.velocity.X) / 2000f);
+            
+            var eff = Assets.Effects.Meteor.Items.MeteorCruiserTrail.CreateEffect();
+            eff.Parameters.FillTexture = asset2.Value;
+            eff.Parameters.Resolution = new Vector2(asset.Width() / asset2.Width(), 1);
+            eff.Parameters.Time = -vl;
+            eff.Apply();
+            
+            var pool = RenderTargetPool.Shared.Rent(Main.graphics.GraphicsDevice, asset.Width(), asset.Height());
+
+            using (pool.Scope(clearColor: Color.Transparent))
             {
-                v2s[i] -= Main.screenPosition;
-                float tr = drawPlayer.GetModPlayer<MeteorCruiserPlayer>().Transparency;
-                colors.Add(new Color(tr, tr, tr, tr));
+                Main.spriteBatch.Begin(sb with {CustomEffect = eff.Shader, SamplerState = Main.DefaultSamplerState});
+
+                Main.spriteBatch.Draw(asset.Value, pool.Target.Bounds, Color.White);
+                
+                Main.spriteBatch.End();
             }
-        
-            PrimitiveDrawing.DrawPrimitiveStrip2(v2s, colors, pool.Target, texcoords, true, eff.Shader);
+            
+            Main.spriteBatch.Begin(sb);
+            
+            if (drawPlayer.GetModPlayer<MeteorCruiserPlayer>().OldPositions.Count > 2)
+            {
+                List<Vector2> v2s = PrimitiveBuilder.TrailFrom(drawPlayer.GetModPlayer<MeteorCruiserPlayer>().OldPositions, _ => 1f, out List<Vector2> texcoords, 20f);
+                List<Color> colors = new List<Color>();
+                for (int i = 0; i < v2s.Count; i++)
+                {
+                    v2s[i] -= Main.screenPosition;
+                    float tr = drawPlayer.GetModPlayer<MeteorCruiserPlayer>().Transparency;
+                    colors.Add(new Color(tr, tr, tr, tr));
+                }
+            
+                PrimitiveDrawing.DrawPrimitiveStrip2(v2s, colors, pool.Target, texcoords, true, eff.Shader);
+            }
+            
+            Main.spriteBatch.Restart(sb with {SamplerState = Main.DefaultSamplerState});
+
+            pool.Dispose();
         }
-        
-        Main.spriteBatch.Restart(sb with {SamplerState = Main.DefaultSamplerState});
-        
-        pool.Dispose();
         
         return base.Draw(playerDrawData, drawType, drawPlayer, ref texture, ref glowTexture, ref drawPosition, ref frame, ref drawColor, ref glowColor, ref rotation, ref spriteEffects, ref drawOrigin, ref drawScale, shadow);
     }

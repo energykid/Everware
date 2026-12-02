@@ -3,6 +3,7 @@ using Everware.Content.Base.NPCs;
 using Everware.Utils;
 using System.Collections.Generic;
 using System.IO;
+using Terraria.GameContent.Bestiary;
 using Terraria.ID;
 
 namespace Everware.Content.Meteor.NPCs;
@@ -15,6 +16,13 @@ internal class Starantula : EverNPC
     private const float HANG_ANIM_LENGTH = 25f;
     private const float THROW_DELAY = 12f;
 
+    public override void SetBestiary(BestiaryDatabase database, BestiaryEntry bestiaryEntry)
+    {
+        bestiaryEntry.AddTags(
+            BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Biomes.Meteor,
+            new FlavorTextBestiaryInfoElement("Mods.Everware.Bestiary.Starantula"));
+    }
+    
     private enum BehaviorState : byte
     {
         FindGround,
@@ -69,6 +77,7 @@ internal class Starantula : EverNPC
         State = 0;
         LeftHanded = Main.rand.NextBool();
         NPC.behindTiles = true;
+        NPC.value = CoinValue.Silver(10);
     }
 
     public override void SendExtraAI(BinaryWriter writer)
@@ -280,7 +289,7 @@ internal class Starantula : EverNPC
         OldMeteorPosition = oldPosition;
 
         // constrain npc center and meteor position in 3d space
-        var vectorFrom = Center3D - MeteorPosition;
+        var vectorFrom = (Center3D + new Vector3(0, 44, 0)) - MeteorPosition;
         float distance = Vector3.Distance(Center3D, MeteorPosition);
         float signedDistance = 0;
 
@@ -405,7 +414,11 @@ internal class Starantula : EverNPC
 
     public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
     {
-        if (NPC.IsABestiaryIconDummy) drawColor = Color.White;
+        if (NPC.IsABestiaryIconDummy)
+        {
+            drawColor = Color.White;
+            Timer++;
+        }
 
         if (GrappledMeteor != null)
             if (MeteorPosition.Z < 0 && GrappledMeteor.active)
@@ -435,7 +448,7 @@ internal class Starantula : EverNPC
         var points = new List<Vector2>();
 
         for (int i = 0; i < segments; i++)
-            points.Add(Vector2.CatmullRom(begin, middle, end, Vector2.One * i / (float)segments, i / (float)segments));
+            points.Add(MathUtils.CubicBezier1(begin, middle, end, i / (float)segments));
 
         if (interpolant < 1f)
         {
@@ -467,13 +480,13 @@ internal class Starantula : EverNPC
         var velocity = MeteorPosition - OldMeteorPosition;
         interpolant = Easing.InOutSine(MathHelper.Clamp((Timer) / (THROW_DELAY), 0, 1));
 
-        begin = NPC.Center + new Vector2(0, 34).RotatedBy(NPC.rotation) - screenPos;
+        begin = NPC.Center + new Vector2(0, 44).RotatedBy(NPC.rotation) - screenPos;
         end = Vector2.Lerp(NPC.Center, GrappledMeteor.Center, interpolant) - screenPos;
         middle = (end - begin).SafeNormalize(Vector2.Zero);
         middle = Vector2.Lerp(begin, end, 0.67f) + new Vector2(velocity.X, velocity.Y) * 2f;
 
         for (int i = 0; i < segments; i++)
-            points.Add(Vector2.CatmullRom(begin, middle, end, Vector2.One * i / (float)segments, i / (float)segments));
+            points.Add(MathUtils.CubicBezier1(begin, middle, end, i / (float)segments));
 
         if (interpolant < 1)
         {

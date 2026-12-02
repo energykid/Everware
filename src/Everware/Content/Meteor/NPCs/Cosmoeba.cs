@@ -38,6 +38,7 @@ public class Cosmoeba : EverNPC
         NPC.netUpdate = true;
         NPC.HitSound = Assets.Sounds.NPC.CosmoebaHurt.Asset.WithPitchVariance(0.2f) with { MaxInstances = 5 };
         NPC.DeathSound = Assets.Sounds.NPC.CosmoebaKill.Asset.WithPitchVariance(0.1f) with { MaxInstances = 2 };
+        NPC.value = CoinValue.Silver(1);
     }
     public enum BehaviorState
     {

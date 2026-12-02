@@ -1,4 +1,5 @@
 ﻿using Everware.Core.Projectiles;
+using Everware.Utils;
 using Terraria.ID;
 
 namespace Everware.Content.Base.Projectiles;
@@ -69,6 +70,10 @@ public class EverCustomDrawProjectile : EverProjectile
     }
     public override bool PreDraw(Player player, ref Color lightColor)
     {
+        if (customDraw != null)
+        {
+            customDraw(player, player.AngleTo(player.NetworkHandler().MousePosition));
+        }
         return false;
     }
 }
