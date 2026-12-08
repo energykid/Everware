@@ -3,7 +3,9 @@
 public class MeteorBiome : ModBiome
 {
     public override int Music => Assets.Sounds.Music.Meteor.Slot;
-    public override SceneEffectPriority Priority => SceneEffectPriority.Environment;
+    public override SceneEffectPriority Priority => SceneEffectPriority.BiomeHigh;
+    public override ModSurfaceBackgroundStyle SurfaceBackgroundStyle => ModContent.GetInstance<MeteorSurfaceBackgroundStyle>();
+
     public override bool IsBiomeActive(Player player)
     {
         return Main.LocalPlayer.GetModPlayer<MeteorMusicStats>().meteorTiles > 1500 && (player.Center.Y / 16f) < Main.worldSurface;
@@ -31,6 +33,29 @@ public class MeteorBiome : ModBiome
     public override void Unload()
     {
         On_Main.DrawSurfaceBG_BackMountainsStep1 -= DrawMeteorBackground;
+    }
+}
+
+public class MeteorSurfaceBackgroundStyle : ModSurfaceBackgroundStyle
+{
+    public override void Load()
+    {
+        BackgroundTextureLoader.AddBackgroundTexture(Mod, Assets.Textures.Meteor.MeteorBackground.KEY);
+    }
+
+    public override int ChooseCloseTexture(ref float scale, ref double parallax, ref float a, ref float b)
+    {
+        return BackgroundTextureLoader.GetBackgroundSlot(Assets.Textures.Meteor.MeteorBackground.KEY);
+    }
+
+    public override void ModifyFarFades(float[] fades, float transitionSpeed) {
+        for (int i = 0; i < fades.Length; i++) {
+            if (i == Slot)
+                fades[i] += transitionSpeed;
+            else 
+                fades[i] -= transitionSpeed;
+            fades[i] = MathHelper.Clamp(fades[i], 0f, 1f);
+        }
     }
 }
 public class MeteorEffectSystem : ModSystem

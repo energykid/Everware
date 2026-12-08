@@ -1,13 +1,16 @@
-﻿<Project Sdk="Tomat.Terraria.ModLoader.Sdk/2.1.2">
+<Project Sdk="Microsoft.NET.Sdk">
 
+	<!-- Import tModLoader mod properties -->
+	<Import Project="..\tModLoader.targets" />
+
+	<!-- General -->
 	<PropertyGroup>
-		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-		<TmlBuildBootstrapFeatures>tomat.assethotreloading;tomat.enablemod;lolxd87.splashskip</TmlBuildBootstrapFeatures>
-		<LangVersion>14.0</LangVersion>
+		
 	</PropertyGroup>
 
+	<!-- References -->
 	<ItemGroup>
-		<PackageReference Include="GoldMeridian.KeyGen" Version="1.0.1" PrivateAssets="All" ReferenceOutputAssembly="false" OutputItemType="Analyzer" />
+		
 	</ItemGroup>
 
 </Project>
