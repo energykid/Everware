@@ -29,8 +29,8 @@ public class MeteorBiome : ModBiome
             
             for (int i = 0; i < 5; i++)
             {
-                float yTop = (MeteorLanding.MeteorPosition.Y - Main.screenPosition.Y) * 0.5f;
-                yTop += 3600;
+                float yTop = ((MeteorLanding.MeteorPosition.Y * 16) - Main.screenPosition.Y) / 1.75f;
+                yTop -= 200;
                 float xPos = (Main.Camera.ScaledPosition.X / 1.5f + i * (asset.Width() * sc)) % (asset.Width() * 3 * sc);
                 float yPos = yTop;
                 Main.spriteBatch.Draw(asset.Value, new Vector2(Main.screenWidth - xPos, yPos), asset.Frame(), c, 0.0f, Vector2.Zero, sc, SpriteEffects.None, 0);

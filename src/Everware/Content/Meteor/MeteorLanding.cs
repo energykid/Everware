@@ -610,8 +610,6 @@ public static class MeteorLanding
     private static readonly Thread meteor_locator_thread = new(() =>
     {
         var tries = 100;
-
-        bool found = false;
         
         while (threshold >= 200)
         {
@@ -631,7 +629,6 @@ public static class MeteorLanding
                         Y = p.Y
                     }.Send();
                 }
-                found = true;
                 break;
             }
 
@@ -685,11 +682,12 @@ public static class MeteorLanding
         }
 
         // check the slope of nearby terrain
-        int slope = new PathfindingUtils.FlatnessCheck(pt, new Point(40, checkHeight)).ApproximateTerrainFlatness();
+        int slope = new PathfindingUtils.FlatnessCheck(pt, new Point(40 - Math.Clamp(checkWidthContraction, 0, 20), checkHeight)).ApproximateTerrainFlatness();
         if (slope > threshold)
         {
             threshold -= 10;
             checkHeight += 1;
+            checkWidthContraction += 1;
             return true;
         }
 
@@ -700,4 +698,5 @@ public static class MeteorLanding
     // The higher this value, the more lenient the meteor spawning logic is when checking for flatness.
     // Increase this value to allow the meteor to spawn on bumpier swaths of land.
     public static int checkHeight = 15;
+    public static int checkWidthContraction = 0;
 }
