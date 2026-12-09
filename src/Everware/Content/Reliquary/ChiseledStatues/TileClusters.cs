@@ -62,6 +62,17 @@ public sealed class TileCluster : EverProjectile
         Main.spriteBatch.End();
     }
 
+    private static bool superCosmeticTileFrameOfInfiniteNotBreakingMyTiles;
+
+    [GlobalTileHooks.TileFrame]
+    private static void TileFrame(int i, int j, int type, ref bool resetFrame, ref bool noBreak)
+    {
+        if (superCosmeticTileFrameOfInfiniteNotBreakingMyTiles)
+        {
+            noBreak = true;
+        }
+    }
+
     private record struct ClusterTileData(
         bool HasTile,
         SlopeType Slope,
@@ -140,6 +151,8 @@ public sealed class TileCluster : EverProjectile
             // Clear the edges around the cluster to have tiles inside frame nicely
             ClearEdges();
 
+            superCosmeticTileFrameOfInfiniteNotBreakingMyTiles = true;
+
             for (var i = topLeft.X; i < topLeft.X + ClusterSize; i++)
             for (var j = topLeft.Y; j < topLeft.Y + ClusterSize; j++)
             { 
@@ -152,6 +165,8 @@ public sealed class TileCluster : EverProjectile
                     WorldGen.KillTile_MakeTileDust(i, j, tile);
                 }
             }
+
+            superCosmeticTileFrameOfInfiniteNotBreakingMyTiles = false;
 
             var tileRenderer = Main.instance.TilesRenderer;
 
