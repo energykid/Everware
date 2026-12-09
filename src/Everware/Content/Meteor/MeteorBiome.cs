@@ -4,18 +4,41 @@ public class MeteorBiome : ModBiome
 {
     public override int Music => Assets.Sounds.Music.Meteor.Slot;
     public override SceneEffectPriority Priority => SceneEffectPriority.BiomeHigh;
-    public override ModSurfaceBackgroundStyle SurfaceBackgroundStyle => ModContent.GetInstance<MeteorSurfaceBackgroundStyle>();
-
+    
     public override bool IsBiomeActive(Player player)
     {
         return Main.LocalPlayer.GetModPlayer<MeteorMusicStats>().meteorTiles > 1500 && (player.Center.Y / 16f) < Main.worldSurface;
     }
     public override void Load()
     {
-        On_Main.DrawSurfaceBG_BackMountainsStep1 += DrawMeteorBackground;
+        On_Main.DrawSurfaceBG_BackMountainsStep1 += DrawMeteorGlow;
+        On_Main.DrawSurfaceBG += DrawMeteorBackground;
     }
 
-    private void DrawMeteorBackground(On_Main.orig_DrawSurfaceBG_BackMountainsStep1 orig, Main self, float backgroundTopMagicNumber, float bgGlobalScaleMultiplier, int pushBgTopHack)
+    private void DrawMeteorBackground(On_Main.orig_DrawSurfaceBG orig, Main self, SpriteBatchBeginner parentSpriteBatchBeginner, float? verticalParallaxOverride)
+    {
+        orig(self, parentSpriteBatchBeginner, verticalParallaxOverride);
+        
+        if (Main.BackgroundEnabled && !Main.gameMenu)
+        {
+            var asset = Assets.Textures.Meteor.MeteorBackground.Asset;
+        
+            Color c = Main.ColorOfSurfaceBackgroundsBase.MultiplyRGBA(new Color(MeteorEffectSystem.Intensity,MeteorEffectSystem.Intensity,MeteorEffectSystem.Intensity,MeteorEffectSystem.Intensity));
+
+            float sc = 2f;
+            
+            for (int i = 0; i < 5; i++)
+            {
+                float yTop = (MeteorLanding.MeteorPosition.Y - Main.screenPosition.Y) * 0.5f;
+                yTop += 3600;
+                float xPos = (Main.Camera.ScaledPosition.X / 1.5f + i * (asset.Width() * sc)) % (asset.Width() * 3 * sc);
+                float yPos = yTop;
+                Main.spriteBatch.Draw(asset.Value, new Vector2(Main.screenWidth - xPos, yPos), asset.Frame(), c, 0.0f, Vector2.Zero, sc, SpriteEffects.None, 0);
+            }
+        }
+    }
+
+    private void DrawMeteorGlow(On_Main.orig_DrawSurfaceBG_BackMountainsStep1 orig, Main self, float backgroundTopMagicNumber, float bgGlobalScaleMultiplier, int pushBgTopHack)
     {
         orig(self, backgroundTopMagicNumber, bgGlobalScaleMultiplier, pushBgTopHack);
         
@@ -32,32 +55,11 @@ public class MeteorBiome : ModBiome
 
     public override void Unload()
     {
-        On_Main.DrawSurfaceBG_BackMountainsStep1 -= DrawMeteorBackground;
+        On_Main.DrawSurfaceBG_BackMountainsStep1 -= DrawMeteorGlow;
+        On_Main.DrawSurfaceBG -= DrawMeteorBackground;
     }
 }
 
-public class MeteorSurfaceBackgroundStyle : ModSurfaceBackgroundStyle
-{
-    public override void Load()
-    {
-        BackgroundTextureLoader.AddBackgroundTexture(Mod, Assets.Textures.Meteor.MeteorBackground.KEY);
-    }
-
-    public override int ChooseCloseTexture(ref float scale, ref double parallax, ref float a, ref float b)
-    {
-        return BackgroundTextureLoader.GetBackgroundSlot(Assets.Textures.Meteor.MeteorBackground.KEY);
-    }
-
-    public override void ModifyFarFades(float[] fades, float transitionSpeed) {
-        for (int i = 0; i < fades.Length; i++) {
-            if (i == Slot)
-                fades[i] += transitionSpeed;
-            else 
-                fades[i] -= transitionSpeed;
-            fades[i] = MathHelper.Clamp(fades[i], 0f, 1f);
-        }
-    }
-}
 public class MeteorEffectSystem : ModSystem
 {
     // this override just removes vanilla meteor logic completely
@@ -70,15 +72,6 @@ public class MeteorEffectSystem : ModSystem
     public static float Intensity = 0f;
     public override void ModifySunLightColor(ref Color tileColor, ref Color backgroundColor)
     {
-        if (Main.LocalPlayer.InModBiome<MeteorBiome>() && Main.LocalPlayer.Center.Y < Main.worldSurface * 16f)
-        {
-            Intensity = MathHelper.Lerp(Intensity, 1f, 0.0075f);
-        }
-        else
-        {
-            Intensity = MathHelper.Lerp(Intensity, 0f, 0.0075f);
-        }
-
         tileColor *= (1f - (Intensity * 0.6f));
         backgroundColor = backgroundColor.MultiplyRGBA(new Color((1f - (Intensity * 0.5f)), (1f - (Intensity * 0.68f)), (1f - (Intensity * 0.45f))));
 
@@ -101,6 +94,16 @@ public class MeteorEffectSystem : ModSystem
     [ModSystemHooks.PostUpdateEverything]
     public void LightingStuff()
     {
+        if (Main.LocalPlayer.InModBiome<MeteorBiome>() && Main.LocalPlayer.Center.Y < Main.worldSurface * 16f)
+        {
+            Intensity += 0.02f;
+        }
+        else
+        {
+            Intensity -= 0.02f;
+        }
+
+        Intensity = Math.Clamp(Intensity, 0f, 1f);
         if (Intensity > 0.05f)
         {
             for (int i = 0; i < Main.screenWidth / 16; i++)
