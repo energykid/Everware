@@ -16,8 +16,37 @@ public class MagicStoneTile : EverTile
         DustType = DustID.Asphalt;
         HitSound = SoundID.Tink;
         Main.tileMerge[ModContent.TileType<CharredSoilTile>()][Type] = true;
+        Main.tileLighted[Type] = true;
         AddMapEntry(new Color(55, 71, 168));
     }
+
+    public override void ModifyLight(int i, int j, ref float r, ref float g, ref float b)
+    {
+        int k = 0;
+
+        for (int l = 0; l < 4; l++)
+        {
+            Point p = new Point(i, j) + new Vector2(1, 0).RotatedBy(l * MathHelper.PiOver2).ToPoint();
+            Tile t = Main.tile[p];
+
+            if (t.HasTile && Main.tileSolid[t.TileType])
+            {
+                k++;
+            }
+        }
+
+        if (k < 4)
+        {
+            float s1 = (float)Math.Sin((GlobalTimer.Value / 30) + (i / 4f) + (j / 6f));
+            float s2 = (float)Math.Sin((GlobalTimer.Value / 30) + (i / 3f) + (j / 5f) + MathHelper.Pi);
+            float s = Math.Max(s1, s2) + 0.4f;
+            r = 0.3f * s;
+            g = 0f;
+            b = 1f * s;
+        }
+        base.ModifyLight(i, j, ref r, ref g, ref b);
+    }
+
     public override void ExtraDrawSingleTile(int i, int j)
     {
         var asset = Assets.Textures.Meteor.Tiles.MagicStoneGlow.Asset;

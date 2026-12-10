@@ -17,6 +17,7 @@ public class CharredSoilTile : EverTile
         AddMapEntry(new Color(28, 29, 29));
         Main.tileMergeDirt[Type] = true;
         Main.tileMerge[Type][TileID.Dirt] = true;
+        Main.tileLighted[Type] = true;
     }
     public override void ExtraDrawSingleTile(int i, int j)
     {
@@ -31,6 +32,34 @@ public class CharredSoilTile : EverTile
         texture ??= asset.Value;
 
         DrawingUtils.DrawSlopedTile(Main.spriteBatch, texture, i, j, Color.White, new Vector2(8f, 8f) - ScreenOffset);
+    }
+
+    public override void ModifyLight(int i, int j, ref float r, ref float g, ref float b)
+    {
+        int k = 0;
+
+        for (int l = 0; l < 4; l++)
+        {
+            Point p = new Point(i, j) + new Vector2(1, 0).RotatedBy(l * MathHelper.PiOver2).ToPoint();
+            Tile t = Main.tile[p];
+
+            if (t.HasTile && Main.tileSolid[t.TileType])
+            {
+                k++;
+            }
+        }
+
+        if (k < 4)
+        {
+            float s1 = (float)Math.Sin((GlobalTimer.Value / 30) + (i / 4f) + (j / 6f));
+            float s2 = (float)Math.Sin((GlobalTimer.Value / 30) + (i / 3f) + (j / 5f) + MathHelper.Pi);
+            float s = Math.Max(s1, s2) + 1f;
+            r = 0.15f * s;
+            g = 0.05f;
+            b = 0.02f * s;
+        }
+
+        base.ModifyLight(i, j, ref r, ref g, ref b);
     }
     public override void ExtraDrawEverything()
     {
