@@ -5,7 +5,7 @@ using Terraria.ID;
 
 namespace Everware.Content.Meteor.Tiles;
 
-internal class CharredStone : EverPlaceableItem
+public class CharredStone : EverPlaceableItem
 {
     public override string Texture => "Everware/Assets/Textures/Meteor/Tiles/MagicStoneItem";
     public override int PlacementID => ModContent.TileType<CharredStoneTile>();

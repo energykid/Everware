@@ -27,7 +27,12 @@ public class MeteorGeneration
         TileID.PinkDungeonBrick,
         TileID.GreenDungeonBrick,
         TileID.LivingWood,
-        TileID.LeafBlock
+        TileID.LeafBlock,
+        TileID.Platforms,
+        TileID.Books,
+        TileID.BooksEcho,
+        TileID.ClosedDoor,
+        TileID.OpenDoor
     ];
     public static void GenerateWholeSite(Point position)
     {

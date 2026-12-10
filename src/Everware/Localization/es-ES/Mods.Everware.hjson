@@ -407,6 +407,16 @@ Items: {
 		// DisplayName: Charred Stone
 		// Tooltip: ""
 	}
+
+	MeteoriteRubbleItem1x1: {
+		// DisplayName: Meteorite Rubble Item1x1
+		// Tooltip: ""
+	}
+
+	MeteoriteRubbleItem3x2: {
+		// DisplayName: Meteorite Rubble Item3x2
+		// Tooltip: ""
+	}
 }
 
 Biomes: {
