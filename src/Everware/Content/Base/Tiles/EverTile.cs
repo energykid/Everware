@@ -194,9 +194,7 @@ public abstract class EverTile : ModTile
 
     public override void PostDraw(int i, int j, SpriteBatch spriteBatch)
     {
-        base.PostDraw(i, j, spriteBatch);
-        
-        if (GlowmaskAsset.Value != null)
+        if (GlowmaskTexture != "" && GlowmaskAsset.Value != null)
         {
             var asset = GlowmaskAsset;
 

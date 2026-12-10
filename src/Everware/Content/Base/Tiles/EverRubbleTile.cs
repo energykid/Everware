@@ -9,7 +9,8 @@ public abstract class EverRubbleTile : EverMultitile
     public override void SetStaticDefaults()
     {
         base.SetStaticDefaults();
-        MinPick = 0;
+        MineResist = 0f;
+        Main.tileObsidianKill[Type] = true;
     }
 
     public override void PlaceInWorld(int i, int j, Item item)

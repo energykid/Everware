@@ -11,8 +11,3 @@ public class MagicStoneRubbleTile2x2 : EverRubbleTile
     public override int Height => 2;
     public override string Texture => "Everware/Assets/Textures/Meteor/Tiles/MagicStoneRubble2x2";
 }
-public class MagicStoneRubble : EverPlaceableItem
-{
-    public override string Texture => "Everware/Assets/Textures/Meteor/Tiles/MagicStoneItem";
-    public override int PlacementID => ModContent.TileType<MagicStoneRubbleTile2x2>();
-}
