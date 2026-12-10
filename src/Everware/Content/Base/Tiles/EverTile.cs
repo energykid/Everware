@@ -8,6 +8,8 @@ namespace Everware.Content.Base.Tiles;
 
 public abstract class EverTile : ModTile
 {
+    public virtual string GlowmaskTexture => "";
+    public Asset<Texture2D> GlowmaskAsset;
     #region Paint
     private readonly Dictionary<int, EverTileRenderTargetHolder> paintCache = [];
 
@@ -70,7 +72,11 @@ public abstract class EverTile : ModTile
     public override void Load()
     {
         if (Main.netMode != NetmodeID.Server)
+        {
             Asset = ModContent.Request<Texture2D>(Texture);
+            if (GlowmaskTexture != "")
+                GlowmaskAsset = ModContent.Request<Texture2D>(GlowmaskTexture);
+        }
 
         if (Main.netMode != NetmodeID.Server)
             ThreadUtils.RunOnMainThread(() =>
@@ -183,6 +189,29 @@ public abstract class EverTile : ModTile
             ExtraDrawEverything();
             ExtraPostDrawEverything();
             Main.spriteBatch.End();
+        }
+    }
+
+    public override void PostDraw(int i, int j, SpriteBatch spriteBatch)
+    {
+        base.PostDraw(i, j, spriteBatch);
+        
+        if (GlowmaskAsset.Value != null)
+        {
+            var asset = GlowmaskAsset;
+
+            int paint = Main.tile[i, j].TileColor;
+
+            Texture2D? texture = null;
+
+            bool useColor = paint > PaintID.None && !TryGetPaintTexture(paint, asset, out texture);
+
+            texture ??= asset.Value;
+            
+            if (useColor)
+                DrawingUtils.DrawSlopedTile(spriteBatch, texture, i, j, Color.White, new Vector2(200, 200));
+            else
+                DrawingUtils.DrawSlopedTile(spriteBatch, GlowmaskAsset, i, j, Color.White, new Vector2(200, 200));
         }
     }
 }

@@ -399,6 +399,11 @@ Items: {
 		DisplayName: Meteorite Rubble Item3x2
 		Tooltip: ""
 	}
+
+	MagicStoneRubble: {
+		DisplayName: Magic Stone Rubble
+		Tooltip: ""
+	}
 }
 
 Biomes: {

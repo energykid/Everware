@@ -73,6 +73,6 @@ public class MagicStoneItem : EverPlaceableItem
         Vector2 origin = frame.Size() / 2f;
         Vector2 vector2 = new Vector2((item.width / 2f) - origin.X, (item.height - frame.Height));
         Vector2 position = item.position - Main.screenPosition + origin + vector2;
-        spriteBatch.Draw(asset.Value, position, asset.Frame(), Color.White, rotation, Vector2.Zero, scale, SpriteEffects.None, 0f);
+        spriteBatch.Draw(asset.Value, position, asset.Frame(), Color.White, rotation, origin, scale, SpriteEffects.None, 0f);
     }
 }

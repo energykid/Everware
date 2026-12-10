@@ -1,7 +1,7 @@
 using Everware.Content.Base.Items;
 using Everware.Content.Base.Tiles;
 
-namespace Everware.Content.Meteor.Tiles;
+namespace Everware.Content.Meteor.Tiles.Rubble;
 
 public class MeteoriteRubbleTile3x2 : EverRubbleTile
 {
