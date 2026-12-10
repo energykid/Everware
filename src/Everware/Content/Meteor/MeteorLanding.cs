@@ -387,6 +387,9 @@ public static class MeteorLanding
     private static void ClearWorld()
     {
         ClearSparkles();
+        MeteorPosition = Point.Zero;
+        MeteorSpawned = false;
+        animationTimer = 0;
     }
 
     private static void ClearSparkles()

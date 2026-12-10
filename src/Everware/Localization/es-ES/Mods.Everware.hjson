@@ -402,6 +402,11 @@ Items: {
 		// DisplayName: Space Gun
 		// Tooltip: ""
 	}
+
+	CharredStone: {
+		// DisplayName: Charred Stone
+		// Tooltip: ""
+	}
 }
 
 Biomes: {

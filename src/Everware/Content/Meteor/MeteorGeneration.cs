@@ -18,7 +18,8 @@ public class MeteorGeneration
     public static readonly int CharredSoilWall = ModContent.WallType<CharredSoilWall>();
     public static readonly int CharredSoil = ModContent.TileType<CharredSoilTile>();
     public static readonly int StarCrossedGrass = ModContent.TileType<StarCrossedGrassTile>();
-    public static readonly int StarCrossedGrassFoliage = TileID.AshPlants;
+    public static readonly int StarCrossedFoliage = ModContent.TileType<StarCrossedFoliage>();
+    public static readonly int CharredStone = ModContent.TileType<CharredStoneTile>();
     public static readonly int MagicStone = ModContent.TileType<MagicStoneTile>();
     public static readonly int MeteoriteOre = ModContent.TileType<Meteorite>();
     public static List<int> BlacklistedBlocks => [
@@ -76,22 +77,6 @@ public class MeteorGeneration
 
             for (float j = -SizeY; j <= SizeY + x; j++)
             {
-                Point ptT = new(pt.X + i, pt.Y + (int)j);
-
-                if (TileID.Sets.IsATreeTrunk[Main.tile[ptT].TileType])
-                {
-                    ushort t = Main.tile[ptT].TileType;
-                    while (Main.tile[ptT].TileType == t && Main.tile[ptT].HasTile && ptT.Y > 200)
-                    {
-                        ptT.Y--;
-                        Point pp = ptT + new Point(0, 1);
-                        Tile tt = Main.tile[pp];
-                        tt.HasTile = false;
-                    }
-                }
-
-                float l = (float)Math.Sin(i / 20f);
-
                 Point pt1 = new(pt.X + i, pt.Y + (int)j);
                 Point pt2 = new(pt.X + i, pt.Y + (int)(j - x));
 
@@ -206,12 +191,12 @@ public class MeteorGeneration
                 {
                     if (!BlacklistedBlocks.Contains(tt1)) tt = CharredSoil;
                     if (TileID.Sets.Grass[tt1] || tt1 == TileID.JungleGrass) tt = StarCrossedGrass;
-                    if (TileID.Sets.Stone[tt1]) tt = CharredSoil;
+                    if (TileID.Sets.Stone[tt1]) tt = CharredStone;
 
                     if (!Main.tileSolid[tt1])
                         tt = -1;
                     else
-                        if (TileID.Sets.IsATreeTrunk[tt1] || tt1 == TileID.LargePiles || tt1 == TileID.LargePiles2 || tt1 == TileID.SmallPiles || tt1 == TileID.Sunflower) tt = -1;
+                        if (tt1 == TileID.LargePiles || tt1 == TileID.LargePiles2 || tt1 == TileID.SmallPiles || tt1 == TileID.Sunflower) tt = -1;
                 }
 
                 if (ww != WallID.None) ww = CharredSoilWall;

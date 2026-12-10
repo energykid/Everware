@@ -14,7 +14,6 @@ namespace Everware.Content.Meteor.Tiles
         private Asset<Texture2D> branchesTexture;
         private Asset<Texture2D> topsTexture;
 
-
         public override TreePaintingSettings TreeShaderSettings => new TreePaintingSettings
         {
             UseSpecialGroups = true,
@@ -27,7 +26,7 @@ namespace Everware.Content.Meteor.Tiles
 
         public override void SetStaticDefaults()
         {
-            GrowsOnTileId = [ModContent.TileType<CharredSoilTile>()];
+            GrowsOnTileId = [ModContent.TileType<CharredSoilTile>(), ModContent.TileType<StarCrossedGrassTile>()];
             texture = ModContent.Request<Texture2D>("Everware/Assets/Textures/Meteor/Tiles/CharredTreeTrunks");
             branchesTexture = ModContent.Request<Texture2D>("Everware/Assets/Textures/Meteor/Tiles/CharredTreeBranches");
             topsTexture = ModContent.Request<Texture2D>("Everware/Assets/Textures/Meteor/Tiles/CharredTreeTops");
