@@ -186,7 +186,7 @@ public class Cruiser : ModMount
                 Main.spriteBatch.End();
             }
             
-            Main.spriteBatch.Begin(sb);
+            Main.spriteBatch.Begin(sb with {BlendState = BlendState.Additive});
             
             if (drawPlayer.GetModPlayer<MeteorCruiserPlayer>().OldPositions.Count > 2)
             {
@@ -420,14 +420,21 @@ public class MeteorCruiserPlayer : ModPlayer
             
             int checkWidth = Math.Abs((int)(Player.velocity.X / 15 * 7));
             
-            Vector2 Target = Player.Center + new Vector2(Math.Sign(Player.velocity.X) * checkWidth * 20f, -50);
-            Vector2 Target2 = Player.Center + new Vector2(0, -50);
+            Vector2 Target = Player.Center + new Vector2(Math.Sign(Player.velocity.X) * checkWidth * 32f, -50);
             Target = Target.GroundedWithWater();
             Target = (Target + new Vector2(0, -600)).GroundedWithWater();
-            Target2 = Target2.GroundedWithWater();
-            Target2 = (Target2 + new Vector2(0, -600)).GroundedWithWater();
 
-            Target.Y = Math.Min(Target2.Y, Target.Y);
+            for (int i = 0; i < checkWidth; i++)
+            {
+                Vector2 Target2 = Player.Center + new Vector2(Math.Sign(Player.velocity.X) * i * 32f, -50);
+                
+                Target2 = Target2.GroundedWithWater();
+                Target2 = (Target2 + new Vector2(0, -600)).GroundedWithWater();
+
+                if (Target2.Y < Target.Y) Target.Y = Target2.Y;
+            }
+
+            Target.Y = MathHelper.Max(Target.Y, Player.Center.Y - 500);
 
             if (BumpCooldown < 0)
             {
