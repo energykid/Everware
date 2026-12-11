@@ -10,6 +10,9 @@ public abstract class EverTile : ModTile
 {
     public virtual string GlowmaskTexture => "";
     public Asset<Texture2D> GlowmaskAsset;
+
+    public virtual Color MapColor => Color.Transparent;
+    
     #region Paint
     private readonly Dictionary<int, EverTileRenderTargetHolder> paintCache = [];
 
@@ -106,6 +109,8 @@ public abstract class EverTile : ModTile
         Main.tileBlendAll[Type] = true;
         Main.tileSolid[Type] = true;
         Main.tileBlockLight[Type] = true;
+        if (MapColor != Color.Transparent)
+            AddMapEntry(MapColor);
     }
 
     public static Vector2 MoreDrawOffset => Main.drawToScreen ? Vector2.Zero : new Vector2(Main.offScreenRange, Main.offScreenRange);

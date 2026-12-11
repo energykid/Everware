@@ -6,6 +6,7 @@ namespace Everware.Content.Meteor.Tiles.Rubble;
 
 public class MagicStoneRubbleTile2x2 : EverRubbleTile
 {
+    public override Color MapColor => new Color(18, 68, 205);
     public override string GlowmaskTexture => "Everware/Assets/Textures/Meteor/Tiles/MagicStoneRubble2x2_Glow";
     public override int Frames => 2;
     public override int Width => 2;

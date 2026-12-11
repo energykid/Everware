@@ -1,4 +1,6 @@
+using Terraria.Enums;
 using Terraria.ID;
+using Terraria.ObjectData;
 
 namespace Everware.Content.Base.Tiles;
 
@@ -6,6 +8,11 @@ public abstract class EverRubbleTile : EverMultitile
 {
     public virtual int Frames => 5;
 
+    public override void ExtraTileData()
+    {
+        TileObjectData.newTile.AnchorBottom = new AnchorData(AnchorType.SolidTile, Width, 0);
+    }
+    
     public override void SetStaticDefaults()
     {
         base.SetStaticDefaults();
