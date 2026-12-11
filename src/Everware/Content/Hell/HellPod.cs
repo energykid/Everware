@@ -240,13 +240,6 @@ public class HellPod : EverMultitile
 
         TileObjectData.newTile.UsesCustomCanPlace = true;
     }
-    public override void PlaceInWorld(int i, int j, Item item)
-    {
-    }
-    public override bool PreDraw(int i, int j, SpriteBatch spriteBatch)
-    {
-        return true;
-    }
     public static Rectangle StalkFrame(int determinor)
     {
         float rnd1 = (float)(Math.Sin((float)(determinor * 13.12436f)) * 10);

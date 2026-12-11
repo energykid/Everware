@@ -421,6 +421,11 @@ Items: {
 		// DisplayName: Magic Stone Rubble
 		// Tooltip: ""
 	}
+
+	MeteorFloatingRubbleItem: {
+		// DisplayName: Meteor Floating Rubble Item
+		// Tooltip: ""
+	}
 }
 
 Biomes: {

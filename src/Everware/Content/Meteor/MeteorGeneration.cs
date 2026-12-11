@@ -5,6 +5,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using Everware.Common.Systems;
+using Everware.Content.Base.Tiles;
+using Everware.Content.Meteor.Tiles.Rubble;
 using Terraria.ID;
 using Terraria.WorldBuilding;
 using static Everware.Utils.PathfindingUtils;
@@ -121,6 +123,8 @@ public class MeteorGeneration
             if (Math.Abs(i) >= 4)
             {
                 Point center = (pt + new Point(i * 10, 0) + new Point(WorldGen.genRand.Next(-3, 3), 0)).Grounded();
+                center.Y -= 50;
+                center = center.Grounded();
 
                 float rnd = WorldGen.genRand.NextFloat(6, 10);
                 new CustomGenShapes.Strip(PrimitiveBuilder.TrailFrom(PointsAtSpot(center, rnd / 5, (int)rnd, -1), Curve, out var _, 5)).Perform(center.Grounded(), Actions.Chain(
@@ -137,8 +141,21 @@ public class MeteorGeneration
                 ));
             }
         }
-
+        
         GenerateMeteor(pt);
+
+        // Floating rubble
+        for (int k = 0; k < 15; k++)
+        {
+            Vector2 baseSpot = MeteorLanding.MeteorPosition.ToWorldCoordinates() + new Vector2(WorldGen.genRand.NextFloat(-1600, 1600), WorldGen.genRand.NextFloat(-1000, 500));
+            baseSpot = baseSpot.Grounded() + new Vector2(0, -WorldGen.genRand.NextFloat(60, 140));
+            
+            Point spot = baseSpot.ToTileCoordinates();
+            if (WorldGenUtils.IsSquareEmpty(spot.X, spot.Y, 2, 2))
+            {
+                WorldGen.PlaceObject(spot.X, spot.Y, ModContent.TileType<MeteorFloatingRubble>(), true);
+            }
+        }
 
         List<Vector2> PointsAtSpot(Point spot, float width, int height, int dir)
         {

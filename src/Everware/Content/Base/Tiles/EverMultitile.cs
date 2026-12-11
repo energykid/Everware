@@ -1,4 +1,5 @@
-﻿using Terraria.ObjectData;
+﻿using Terraria.Enums;
+using Terraria.ObjectData;
 
 namespace Everware.Content.Base.Tiles;
 
@@ -21,9 +22,16 @@ public abstract class EverMultitile : EverTile
         {
             TileObjectData.newTile.CoordinateHeights[i] = 16;
         }
-
+        
         TileObjectData.newTile.DrawYOffset = 2;
 
+        ExtraTileData();
+        
         TileObjectData.addTile(Type);
+    }
+
+    public virtual void ExtraTileData()
+    {
+        
     }
 }
