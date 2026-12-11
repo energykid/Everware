@@ -9,6 +9,7 @@ using Everware.Content.Misc.Particles;
 using Everware.Content.Quarry.Visual;
 using Everware.Utils;
 using Terraria.Graphics.CameraModifiers;
+using Terraria.Graphics.Renderers;
 using Terraria.ID;
 
 namespace Everware.Content.Meteor.Items;
@@ -43,6 +44,14 @@ public class CruiserBuff : ModBuff
 
 public class Cruiser : ModMount
 {
+    public override void Load()
+    {
+        On_LegacyPlayerRenderer.DrawPlayer += (orig, self, camera, player, position, rotation, origin, shadow, scale) =>
+        {
+            orig(self, camera, player, position, rotation, origin, shadow, scale);
+        };
+    }
+
     public override string Texture => "Everware/Assets/Textures/Meteor/Items/Cruiser";
 
     public override void SetMount(Player player, ref bool skipDust)
@@ -59,7 +68,7 @@ public class Cruiser : ModMount
                 MountData.backTextureGlow = Assets.Textures.Meteor.Items.MeteorCruiser_Back_Glow.Asset;
                 MountData.frontTexture = Assets.Textures.Meteor.Items.MeteorCruiser_Front.Asset;
                 MountData.frontTextureGlow = Assets.Textures.Meteor.Items.MeteorCruiser_Front_Glow.Asset;
-                MountData.textureWidth = 114;
+                MountData.textureWidth = 118;
                 MountData.textureHeight = 74;
             }
         }
@@ -71,8 +80,6 @@ public class Cruiser : ModMount
                 MountData.backTextureGlow = Assets.Textures.Meteor.Items.Cruiser_Back_Glow.Asset;
                 MountData.frontTexture = Assets.Textures.Meteor.Items.Cruiser_Front.Asset;
                 MountData.frontTextureGlow = Assets.Textures.Meteor.Items.Cruiser_Front_Glow.Asset;
-                MountData.textureWidth = 118;
-                MountData.textureHeight = 66;
             }
         }
         
@@ -93,10 +100,16 @@ public class Cruiser : ModMount
         MountData.flightTimeMax = 0;
         MountData.textureWidth = 118;
         MountData.textureHeight = 66;
-        MountData.backTexture = Assets.Textures.Meteor.Items.Cruiser_Back.Asset;
-        MountData.backTextureGlow = Assets.Textures.Meteor.Items.Cruiser_Back_Glow.Asset;
-        MountData.frontTexture = Assets.Textures.Meteor.Items.Cruiser_Front.Asset;
-        MountData.frontTextureGlow = Assets.Textures.Meteor.Items.Cruiser_Front_Glow.Asset;
+        //MountData.backTexture = Assets.Textures.Meteor.Items.Cruiser_Back.Asset;
+        //MountData.backTextureGlow = Assets.Textures.Meteor.Items.Cruiser_Back_Glow.Asset;
+        //MountData.frontTexture = Assets.Textures.Meteor.Items.Cruiser_Front.Asset;
+        //MountData.frontTextureGlow = Assets.Textures.Meteor.Items.Cruiser_Front_Glow.Asset;
+        MountData.backTexture = Assets.Textures.Meteor.Items.MeteorCruiser_Back.Asset;
+        MountData.backTextureGlow = Assets.Textures.Meteor.Items.MeteorCruiser_Back_Glow.Asset;
+        MountData.frontTexture = Assets.Textures.Meteor.Items.MeteorCruiser_Front.Asset;
+        MountData.frontTextureGlow = Assets.Textures.Meteor.Items.MeteorCruiser_Front_Glow.Asset;
+        MountData.textureWidth = 118;
+        MountData.textureHeight = 74;
         MountData.buff = ModContent.BuffType<CruiserBuff>();
         MountData.totalFrames = 1;
         MountData.idleFrameCount = 1;
@@ -362,7 +375,9 @@ public class MeteorCruiserPlayer : ModPlayer
             {
                 T++;
                 if (T % 10 == 0)
-                    new MeteorCruiserPacket { plr = Player }.Send();
+                {
+                    NetMessage.SendData(MessageID.PlayerControls, number: Player.whoAmI);
+                }
             }
             
             if (Transparency <= 0f)
