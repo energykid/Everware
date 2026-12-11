@@ -26,10 +26,7 @@ public class TestItem : EverItem
     {
         if (player.ItemAnimationJustStarted)
         {
-            MeteorLanding.MeteorSpawned = false;
-            NPC.downedBoss2 = true;
-
-            MeteorLanding.UpdateMeteorPosition();
+            MeteorGeneration.PlaceRubble();
         }
         return base.UseItem(player);
     }

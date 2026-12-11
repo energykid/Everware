@@ -144,19 +144,8 @@ public class MeteorGeneration
         
         GenerateMeteor(pt);
 
-        // Floating rubble
-        for (int k = 0; k < 15; k++)
-        {
-            Vector2 baseSpot = MeteorLanding.MeteorPosition.ToWorldCoordinates() + new Vector2(WorldGen.genRand.NextFloat(-1600, 1600), WorldGen.genRand.NextFloat(-1000, 500));
-            baseSpot = baseSpot.Grounded() + new Vector2(0, -WorldGen.genRand.NextFloat(60, 140));
-            
-            Point spot = baseSpot.ToTileCoordinates();
-            if (WorldGenUtils.IsSquareEmpty(spot.X, spot.Y, 2, 2))
-            {
-                WorldGen.PlaceObject(spot.X, spot.Y, ModContent.TileType<MeteorFloatingRubble>(), true);
-            }
-        }
-
+        PlaceRubble();
+        
         List<Vector2> PointsAtSpot(Point spot, float width, int height, int dir)
         {
             List<Vector2> vec2s = new();
@@ -182,6 +171,78 @@ public class MeteorGeneration
             float xx = Easing.KeyFloat(x, 0f, 0.5f, 0f, 1f, Easing.InSine);
             xx = Easing.KeyFloat(x, 0.5f, 1f, 1f, 0f, Easing.OutSine, xx);
             return xx;
+        }
+    }
+
+    public static void PlaceRubble()
+    {
+        // Floating rubble
+        for (int k = 0; k < 30; k++)
+        {
+            Vector2 baseSpot = MeteorLanding.MeteorPosition.ToWorldCoordinates() + new Vector2(WorldGen.genRand.NextFloat(-1600, 1600), WorldGen.genRand.NextFloat(-1000, 500));
+            baseSpot = baseSpot.Grounded();
+
+            bool shouldPlace = Main.tile[baseSpot.ToTileCoordinates() + new Point(0, 2)].TileType == ModContent.TileType<CharredSoilTile>();
+
+            if (shouldPlace)
+            {
+                baseSpot += new Vector2(0, -WorldGen.genRand.NextFloat(30, 90));
+            
+                Point spot = baseSpot.ToTileCoordinates();
+                if (WorldGenUtils.IsSquareEmpty(spot.X, spot.Y, 2, 2))
+                {
+                    WorldGen.PlaceObject(spot.X, spot.Y, ModContent.TileType<MeteorFloatingRubble>(), true);
+                }
+            }
+        }
+
+
+        // Grounded rubble (3x2)
+        for (int k = 0; k < 10; k++)
+        {
+            Point spot = MeteorLanding.MeteorPosition + new Point(WorldGen.genRand.Next(-90, 90), WorldGen.genRand.Next(-50, 10));
+            spot = spot.Grounded();
+
+            while (Main.tile[spot.X, spot.Y + 1].HasTile && Main.tileSolid[Main.tile[spot.X, spot.Y + 1].TileType])
+            {
+                spot.Y--;
+            }
+
+            if (WorldGenUtils.IsSquareEmpty(spot.X, spot.Y, 3, 2) && WorldGenUtils.IsSquareFull(spot.X, spot.Y + 2, 3, 1) && RegionEligibleForRubble(spot.X, spot.Y + 2, 3, 2))
+                WorldGen.PlaceObject(spot.X, spot.Y + 1, ModContent.TileType<MeteoriteRubbleTile3x2>(), true);
+        }
+        // Grounded rubble (2x2)
+        for (int k = 0; k < 15; k++)
+        {
+            Point spot = MeteorLanding.MeteorPosition + new Point(WorldGen.genRand.Next(-105, 105), WorldGen.genRand.Next(-50, 10));
+            spot = spot.Grounded();
+
+            while (Main.tile[spot.X, spot.Y + 1].HasTile && Main.tileSolid[Main.tile[spot.X, spot.Y + 1].TileType])
+            {
+                spot.Y--;
+            }
+
+            if (WorldGenUtils.IsSquareEmpty(spot.X, spot.Y, 2, 2) && WorldGenUtils.IsSquareFull(spot.X, spot.Y + 2, 2, 1) && RegionEligibleForRubble(spot.X, spot.Y + 2, 2, 2))
+                WorldGen.PlaceObject(spot.X, spot.Y + 1, Main.rand.NextBool() ? ModContent.TileType<CharredStoneRubbleTile2x2>() : ModContent.TileType<MagicStoneRubbleTile2x2>(), true);
+        }
+        // Grounded rubble (1x2)
+        for (int k = 0; k < 20; k++)
+        {
+            Point spot = MeteorLanding.MeteorPosition + new Point(WorldGen.genRand.Next(-115, 115), WorldGen.genRand.Next(-50, 10));
+            spot = spot.Grounded();
+
+            while (Main.tile[spot.X, spot.Y + 1].HasTile && Main.tileSolid[Main.tile[spot.X, spot.Y + 1].TileType])
+            {
+                spot.Y--;
+            }
+
+            if (WorldGenUtils.IsSquareEmpty(spot.X, spot.Y, 1, 2) && RegionEligibleForRubble(spot.X, spot.Y + 2, 1, 2))
+                WorldGen.PlaceObject(spot.X, spot.Y + 1, Main.rand.NextBool() ? ModContent.TileType<CharredStoneRubbleTile1x2>() : ModContent.TileType<MeteoriteRubbleTile1x2>(), true);
+        }
+
+        bool RegionEligibleForRubble(int x, int y, int wid, int hei)
+        {
+            return !WorldGenUtils.SquareContains(x, y, wid, hei, (ushort)ModContent.TileType<Meteorite>()) && !WorldGenUtils.SquareContains(x, y, wid, hei, (ushort)ModContent.TileType<MagicStoneTile>());
         }
     }
     public static void GenerateMeteor(Point pt)
@@ -218,7 +279,7 @@ public class MeteorGeneration
                     if (!Main.tileSolid[tt1])
                         tt = -1;
                     else
-                        if (tt1 == TileID.LargePiles || tt1 == TileID.LargePiles2 || tt1 == TileID.SmallPiles || tt1 == TileID.Sunflower) tt = -1;
+                        if (TileID.Sets.IsATreeTrunk[tt1] || tt1 == TileID.LargePiles || tt1 == TileID.LargePiles2 || tt1 == TileID.SmallPiles || tt1 == TileID.Sunflower) tt = -1;
                 }
 
                 if (ww != WallID.None) ww = CharredSoilWall;

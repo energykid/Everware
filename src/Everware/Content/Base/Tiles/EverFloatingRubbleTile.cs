@@ -33,16 +33,17 @@ public abstract class EverFloatingRubbleTile : EverRubbleTile
         {
             foreach (Player player in Main.player)
             {
-                if (player.Distance(Position + new Vector2(16, 16) - Nudge) < 30)
+                if (player.Distance(Position + new Vector2(16, 16) - Nudge) < 45)
                     NudgeVelocity += player.velocity * 0.15f;
             }
 
             Nudge += NudgeVelocity;
             NudgeVelocity *= 0.9f;
             Nudge *= 0.9f;
-            Rotation = MathHelper.ToRadians(-NudgeVelocity.X);
 
+            var oVP = VisualPosition;
             VisualPosition = Vector2.Lerp(VisualPosition, Position + Nudge, 0.2f);
+            Rotation = (VisualPosition.X - oVP.X) / 10f;
         }
 
         public void Draw()
@@ -62,7 +63,6 @@ public abstract class EverFloatingRubbleTile : EverRubbleTile
                     Color.White, Rotation + extraRotation, fr.Size() / 2f, 1f, SpriteEffects.None);
         }
     }
-    #endregion
 
     /// <summary>
     /// A list of all on-screen floating rubble visuals.
@@ -76,6 +76,8 @@ public abstract class EverFloatingRubbleTile : EverRubbleTile
     /// Easier to sort through this than manually check every rubble's TilePosition.
     /// </summary>
     private List<Point> CoveredPoints = new();
+    
+    #endregion
     
     public override bool PreDraw(int i, int j, SpriteBatch spriteBatch)
     {
