@@ -36,6 +36,7 @@ public class EverCustomDrawProjectile : EverProjectile
     public int timer = 0;
     public override void AI()
     {
+        Projectile.drawLayer = ProjectileDrawLayerID.HeldProj;
         timer++;
 
         Player player = Main.player[Projectile.owner];
@@ -58,6 +59,7 @@ public class EverCustomDrawProjectile : EverProjectile
         }
 
         Projectile.netUpdate = true;
+        
         Owner.heldProj = Projectile.whoAmI;
     }
     public override bool? CanDamage()

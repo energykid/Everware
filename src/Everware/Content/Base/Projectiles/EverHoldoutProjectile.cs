@@ -104,6 +104,8 @@ public abstract class EverHoldoutProjectile : EverProjectile
 
     public override void AI()
     {
+        Projectile.drawLayer = ProjectileDrawLayerID.HeldProj;
+        
         Projectile.timeLeft = 10;
 
         if (!NetworkOwner.MouseDown && Started == false) HasMouseBeenReleased = true;
@@ -163,6 +165,7 @@ public abstract class EverHoldoutProjectile : EverProjectile
             if (owner.HasAmmo(item))
             {
                 owner.PickAmmo(item, out int projToShoot, out float speed, out int damage, out float knockBack, out int usedAmmoItemId);
+                return new Item(usedAmmoItemId);
             }
         }
         return null;
