@@ -262,6 +262,7 @@ public class MeteorCruiserPlayer : ModPlayer
     public float DashCooldown = 0f;
     
     public Vector2 PositionPrediction = Vector2.Zero;
+    public bool CruiserMounted = false;
 
     public override void PostUpdate()
     {
@@ -279,20 +280,10 @@ public class MeteorCruiserPlayer : ModPlayer
 
     public void Dash(int direction)
     {
-        DashCooldown = 120;
-        if (Math.Sign(direction) != Math.Sign(Player.velocity.X))
-        {
-            TargetLocation.X = MathHelper.Lerp(TargetLocation.X, Player.Center.X, 2.5f);
-        }
-        else
-        {
-            TargetLocation.X = MathHelper.Lerp(Player.Center.X, TargetLocation.X, 1.5f);
-        }
+        DashCooldown = 90;
 
-        if (Math.Abs(TargetLocation.X - Player.Center.X) < 400)
-        {
-            TargetLocation.X = Player.Center.X + (Math.Sign(TargetLocation.X - Player.Center.X) * 400);
-        }
+        Player.velocity.X = direction * 35;
+        
         SoundEngine.PlaySound(Assets.Sounds.Gear.Mount.MeteorCruiserMount.Asset, Player.Center);
         ScreenEffects.AddScreenShake(Player.Center, 4);
         Main.instance.CameraModifiers.Add(new PunchCameraModifier(Player.Center, -Player.velocity, 0.2f, 3f, 20));
@@ -333,13 +324,13 @@ public class MeteorCruiserPlayer : ModPlayer
         {
             DashVelocity *= 0.95f;
             
-            float MaxVelocity = MeteorSetBonus ? 10 : 8;
+            float MaxVelocity = MeteorSetBonus ? 20 : 15;
             
             if (Sound == null || !Sound.IsPlaying)
             {
                 Sound = new ActiveSound(Assets.Sounds.Gear.Mount.MeteorCruiserLoop.Asset with { IsLooped = true }, Player.Center, snd =>
                 {
-                    snd.Pitch = MathHelper.Lerp(snd.Pitch, -0.5f + Math.Abs(TargetLocationVelocity / 7f), 0.01f);
+                    snd.Pitch = MathHelper.Lerp(snd.Pitch, -0.5f + Math.Abs(Player.velocity.X / 14f), 0.01f);
                     snd.Volume = MathHelper.Lerp(snd.Volume, 1f, 0.01f);
                     snd.Position = Player.Center;
                     
@@ -373,14 +364,6 @@ public class MeteorCruiserPlayer : ModPlayer
                 if (T % 10 == 0)
                     new MeteorCruiserPacket { plr = Player }.Send();
             }
-
-            if (TargetLocation == Vector2.Zero)
-            {
-                BumpCooldown = -240;
-                TargetLocation = Player.Center;
-                TargetLocationVelocity = 0f;
-                OldPositions.Clear();
-            }
             
             if (Transparency <= 0f)
                 OldPositions.Clear();
@@ -391,6 +374,12 @@ public class MeteorCruiserPlayer : ModPlayer
                 OldPositions.RemoveAt(20);
             }
 
+            if (!CruiserMounted)
+            {
+                OldPositions.Clear();
+                CruiserMounted = true;
+            }
+
             if (BumpCooldown < 0)
             {
                 if (Math.Abs(Player.velocity.X) > 2)
@@ -399,105 +388,55 @@ public class MeteorCruiserPlayer : ModPlayer
                     Transparency = MathHelper.Lerp(Transparency, -0.1f, 0.1f);
                 
                 OldPositions.ForEach(A => { A.X -= (Math.Sign(Player.velocity.X) * 2); });
+                
                 if (Player.controlLeft)
                 {
-                    TargetLocationVelocity -= 0.2f;
+                    Player.velocity.X -= 0.6f;
 
-                    Direction = Math.Sign(TargetLocationVelocity);
+                    Direction = Math.Sign(Player.velocity.X);
                 }
                 else if (Player.controlRight)
                 {
-                    TargetLocationVelocity += 0.2f;
+                    Player.velocity.X += 0.6f;
 
-                    Direction = Math.Sign(TargetLocationVelocity);
+                    Direction = Math.Sign(Player.velocity.X);
                 }
                 else
                 {
-                    TargetLocationVelocity = (float)(Math.Max((Math.Abs(TargetLocationVelocity) - 0.2), 0.1) * Math.Sign(TargetLocationVelocity));
+                    Player.velocity.X = (float)(Math.Max((Math.Abs(Player.velocity.X) - 0.2), 0.1) * Math.Sign(Player.velocity.X));
                 }
             }
             else
             {
-                TargetLocationVelocity *= 0.98f;
+                Player.velocity.X *= 0.98f;
                 Player.fullRotation += (float)Math.Sin(ShakeAnimation / 2f) * 0.002f * ShakeAnimation;
-                
             }
 
             ShakeAnimation *= 0.9f;
             
-            TargetLocationVelocity = Math.Clamp(TargetLocationVelocity, -MaxVelocity, MaxVelocity);
+            Player.velocity.X = MathHelper.Lerp(Player.velocity.X, Math.Clamp(Player.velocity.X, -MaxVelocity, MaxVelocity), 0.1f);
 
-            int checkWidth = Math.Abs((int)(TargetLocationVelocity / 15 * 7));
-            checkWidth = Math.Max(checkWidth, 3);
+            TargetLocation = new Vector2(Player.Center.X + (Player.velocity.X * 5), Player.Center.Y);
             
-            if (Math.Abs(TargetLocationVelocity) > 0.2)
-                TargetLocation.X += TargetLocationVelocity * TargetLocationVelocityMultiplier;
+            int checkWidth = Math.Abs((int)(Player.velocity.X / 15 * 7));
+            
+            Vector2 Target = Player.Center + new Vector2(Math.Sign(Player.velocity.X) * checkWidth * 20f, -50);
+            Vector2 Target2 = Player.Center + new Vector2(0, -50);
+            Target = Target.GroundedWithWater();
+            Target = (Target + new Vector2(0, -600)).GroundedWithWater();
+            Target2 = Target2.GroundedWithWater();
+            Target2 = (Target2 + new Vector2(0, -600)).GroundedWithWater();
 
-            List<Vector2> targets = new List<Vector2>();
-            for (int i = -checkWidth; i <= checkWidth; i++)
-            {
-                Vector2 pos = (TargetLocation + new Vector2(20 * i, -350));
-                if (pos.X > 100 && pos.Y > 100 && pos.X < (Main.maxTilesX * 16) - 100 &&
-                    pos.Y < (Main.maxTilesY * 16) - 100)
-                {
-                    Vector2 gr = pos.GroundedWithWater();
-                    targets.Add(gr);
-                }
-            }
-            List<Vector2> targets2 = new List<Vector2>();
-            for (int i = -checkWidth / 2; i <= checkWidth / 2; i++)
-            {
-                Vector2 pos = (TargetLocation + new Vector2(20 * i, -30));
-                if (pos.X > 100 && pos.Y > 100 && pos.X < (Main.maxTilesX * 16) - 100 &&
-                    pos.Y < (Main.maxTilesY * 16) - 100)
-                {
-                    Vector2 gr = pos.GroundedWithWater();
-                    targets2.Add(gr);
-                }
-            }
-            
-            // i am effectively checking two "ground areas;" one very high up and one just above the player
-            targets.Sort((a, b) => a.Y > b.Y ? 1 : -1);
-            targets2.Sort((a, b) => a.Y > b.Y ? 1 : -1);
-            
-            Vector2 target1 = new Vector2(TargetLocation.X, targets.FirstOrDefault(TargetLocation).Y);
-            Vector2 target2 = new Vector2(TargetLocation.X, targets2.FirstOrDefault(TargetLocation).Y);
-            
-            Vector2 locTo1 = target1 + new Vector2(0, -60f + (float)(Math.Sin(GlobalTimer.Value / 20f) * 5f));
-            Vector2 locTo2 = target2 + new Vector2(0, -60f + (float)(Math.Sin(GlobalTimer.Value / 20f) * 5f));
+            Target.Y = Math.Min(Target2.Y, Target.Y);
 
-            Vector2 oldLocation = TargetLocation;
-            Vector2 newLocation = Vector2.Lerp(TargetLocation, locTo1, 0.05f);
-            newLocation.Y = MathHelper.Lerp(newLocation.Y, locTo1.Y, Math.Abs(TargetLocationVelocity / 45));
-            Vector2 newLocation2 = Vector2.Lerp(TargetLocation, locTo2, 0.05f);
-            newLocation2.Y = MathHelper.Lerp(newLocation2.Y, locTo2.Y, Math.Abs(TargetLocationVelocity / 45));
-            Player.gravity = 0;
-            Player.shimmering = true;
-            Player.shimmerTransparency = 0f;
-            Player.sitting.isSitting = true;
-            
-            TargetLocation.X = newLocation.X;
-            float Y = TargetLocation.MoveTowards(new Vector2(TargetLocation.X, newLocation.Y), 40).Y;
-            if (Math.Abs(Y - TargetLocation.Y) < 40 || Y > TargetLocation.Y)
-                TargetLocation.Y = Y;
-            else
-            {
-                Y = TargetLocation.MoveTowards(new Vector2(TargetLocation.X, newLocation2.Y), 40).Y;
-                if (Math.Abs(Y - TargetLocation.Y) < 40 || Y > TargetLocation.Y)
-                    TargetLocation.Y = Y;
-            }
-
-            TargetLocation.Y -= Math.Abs(TargetLocationVelocity);
             if (BumpCooldown < 0)
             {
-                
                 Vector2 posToCheck = Player.Center + new Vector2(0, -40);
-                if (!Collision.CanHit(posToCheck, 1, 60,
-                        posToCheck + new Vector2(TargetLocationVelocity, 0), 1,
+                if (!Collision.CanHit(posToCheck, 20, 60,
+                        posToCheck + Player.velocity, 1,
                         60))
                 {
-                    TargetLocationVelocity = -TargetLocationVelocity * 0.75f;
-                    TargetLocation = Player.Center;
+                    Player.velocity.X = -Player.velocity.X * 0.75f;
                     BumpCooldown = 120;
                     ScreenEffects.AddScreenShake(Player.Center, 12, 0.85f);
                     Sound.Volume = 0f;
@@ -508,10 +447,17 @@ public class MeteorCruiserPlayer : ModPlayer
                     Main.instance.CameraModifiers.Add(new PunchCameraModifier(Player.Center, Player.velocity, 0.2f, 2f, 120));
                 }
             }
-            Player.velocity = Vector2.Lerp(Player.Center, TargetLocation, 0.1f) - Player.Center;
+
+            Player.velocity.Y = (Target.Y - Player.Center.Y) * 0.1f;
+            
             Player.velocity.X += DashVelocity;
             Player.direction = Direction;
-            Player.fullRotation = MathHelper.Lerp(Player.fullRotation, MathHelper.Lerp(Player.fullRotation, MathHelper.ToRadians(TargetLocationVelocity * 0.1f) + (MathHelper.ToRadians(TargetLocation.Y - oldLocation.Y) * Math.Sign(TargetLocationVelocity) * 3), 0.05f), 0.5f);
+            Player.fullRotation = MathHelper.Lerp(Player.fullRotation, MathHelper.ToRadians(Player.velocity.Y) * Direction, 0.1f);
+                
+            Player.gravity = 0;
+            Player.shimmering = true;
+            Player.shimmerTransparency = 0f;
+            Player.sitting.isSitting = true;
         }
         else
         {
@@ -522,6 +468,7 @@ public class MeteorCruiserPlayer : ModPlayer
                 Sound = null;
             }
             TargetLocation = Vector2.Zero;
+            CruiserMounted = false;
         }
     }
 
