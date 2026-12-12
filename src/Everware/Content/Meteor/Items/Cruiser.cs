@@ -295,7 +295,7 @@ public class MeteorCruiserPlayer : ModPlayer
     {
         DashCooldown = 90;
 
-        if (Main.netMode != NetmodeID.SinglePlayer && Main.LocalPlayer == Player)
+        if (Main.LocalPlayer == Player)
         {
             Player.velocity.X = direction * 35;
             NetMessage.SendData(MessageID.PlayerControls, number: Player.whoAmI);
@@ -397,14 +397,14 @@ public class MeteorCruiserPlayer : ModPlayer
                     
                     if (Player.controlLeft)
                     {
-                        if (Main.netMode != NetmodeID.SinglePlayer && Main.LocalPlayer == Player)
+                        if (Main.LocalPlayer == Player)
                             Player.velocity.X -= 0.6f;
 
                         Direction = Math.Sign(Player.velocity.X);
                     }
                     else if (Player.controlRight)
                     {
-                        if (Main.netMode != NetmodeID.SinglePlayer && Main.LocalPlayer == Player)
+                        if (Main.LocalPlayer == Player)
                             Player.velocity.X += 0.6f;
 
                         Direction = Math.Sign(Player.velocity.X);
@@ -423,7 +423,7 @@ public class MeteorCruiserPlayer : ModPlayer
 
             ShakeAnimation *= 0.9f;
 
-            if (Main.netMode != NetmodeID.SinglePlayer && Main.LocalPlayer == Player)
+            if (Main.LocalPlayer == Player)
             {
                 Player.velocity.X = MathHelper.Lerp(Player.velocity.X,
                     Math.Clamp(Player.velocity.X, -MaxVelocity, MaxVelocity), 0.1f);
@@ -456,7 +456,7 @@ public class MeteorCruiserPlayer : ModPlayer
                         posToCheck + Player.velocity, 1,
                         60))
                 {
-                    if (Main.netMode != NetmodeID.SinglePlayer && Main.LocalPlayer == Player)
+                    if (Main.LocalPlayer == Player)
                     {
                         Player.velocity.X = -Player.velocity.X * 0.75f;
                     }
@@ -472,7 +472,7 @@ public class MeteorCruiserPlayer : ModPlayer
                 }
             }
 
-            if (Main.netMode != NetmodeID.SinglePlayer && Main.LocalPlayer == Player)
+            if (Main.LocalPlayer == Player)
             {
                 Player.velocity.Y = (Target.Y - Player.Center.Y) * 0.1f;
 
@@ -487,7 +487,7 @@ public class MeteorCruiserPlayer : ModPlayer
             Player.shimmerTransparency = 0f;
             Player.sitting.isSitting = true;
             
-            if (Main.LocalPlayer == Player && Main.netMode != NetmodeID.SinglePlayer)
+            if (Main.LocalPlayer == Player)
             {
                 NetMessage.SendData(MessageID.PlayerControls, number: Player.whoAmI);
             }

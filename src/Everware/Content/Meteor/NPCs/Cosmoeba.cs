@@ -44,6 +44,7 @@ public class Cosmoeba : EverNPC
     {
         Wandering,
         CirclingMagicStone,
+        Thrashing,
         Fleeing,
         FindingMeteor,
         Charging
@@ -66,7 +67,7 @@ public class Cosmoeba : EverNPC
 
                 if (ExtraAI[0] > 150 && NPC.ai[0] % 5 == 0)
                 {
-                    var pos = BehaviorUtils.FindNearbyTilePosition(NPC.Center, 30, ModContent.TileType<MagicStoneTile>(), 2);
+                    var pos = BehaviorUtils.FindNearbyTilePosition(NPC.Center, 30, ModContent.TileType<MagicStoneTile>(), 3);
 
                     if (pos != null)
                     {

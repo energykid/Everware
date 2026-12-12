@@ -33,11 +33,12 @@ public class Meteorite : EverTile
 
     public override void ExtraPostDrawEverything()
     {
+        int padding = 2;
         Point p1 = Main.screenPosition.ToTileCoordinates();
         Point p2 = Main.ScreenSize.ToVector2().ToTileCoordinates();
-        for (int i = p1.X - 2; i < p1.X + p2.X + 2; i++)
+        for (int i = p1.X - padding; i < p1.X + p2.X + padding; i++)
         {
-            for (int j = p1.Y - 2; j < p1.Y + p2.Y + 2; j++)
+            for (int j = p1.Y - padding; j < p1.Y + p2.Y + padding; j++)
             {
                 if (Main.tile[i, j].TileType == Type)
                 {
