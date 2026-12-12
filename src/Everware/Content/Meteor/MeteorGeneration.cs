@@ -117,60 +117,73 @@ public class MeteorGeneration
             new CustomGenActions.SetMeteorFromGrass(),
             new Actions.Smooth(true)
         ));
-
-        for (int i = 7; i >= 0; i--)
-        {
-            if (Math.Abs(i) >= 4)
-            {
-                Point center = (pt + new Point(i * 10, 0) + new Point(WorldGen.genRand.Next(-3, 3), 0)).Grounded();
-                center.Y -= 50;
-                center = center.Grounded();
-
-                float rnd = WorldGen.genRand.NextFloat(6, 10);
-                new CustomGenShapes.Strip(PrimitiveBuilder.TrailFrom(PointsAtSpot(center, rnd / 5, (int)rnd, -1), Curve, out var _, 5)).Perform(center.Grounded(), Actions.Chain(
-                    new Actions.SetTileKeepWall((ushort)MagicStone, true),
-                    new Actions.Smooth(true)
-                ));
-                
-                Point center2 = (pt + new Point(-i * 10, 0) + new Point(WorldGen.genRand.Next(-3, 3), 0)).Grounded();
-
-                float rnd2 = WorldGen.genRand.NextFloat(6, 10);
-                new CustomGenShapes.Strip(PrimitiveBuilder.TrailFrom(PointsAtSpot(center2, rnd2 / 5, (int)rnd2, 1), Curve, out var _, 5)).Perform(center.Grounded(), Actions.Chain(
-                    new Actions.SetTileKeepWall((ushort)MagicStone, true),
-                    new Actions.Smooth(true)
-                ));
-            }
-        }
         
         GenerateMeteor(pt);
 
         PlaceRubble();
+    }
+
+    public static void PlacePrism(int x, int y, int height, int direction)
+    {
+        ushort Tile = TileID.BlueStarryGlassBlock;
+        ushort StoneTile = (ushort)ModContent.TileType<CharredStoneTile>();
+        ushort MagicStoneTile = (ushort)ModContent.TileType<MagicStoneTile>();
+
+        PlaceRectangle(x, y, WorldGen.genRand.Next(6, 9), WorldGen.genRand.Next(7, 13) + (height * 2), 3, WorldGen.genRand.Next(3, 6), direction, Tile);
         
-        List<Vector2> PointsAtSpot(Point spot, float width, int height, int dir)
+        bool r = WorldGen.genRand.NextBool();
+        PlaceRectangle(x + (r ? -direction * 5 : direction * 5), y, WorldGen.genRand.Next(3, 6), WorldGen.genRand.Next(3, 4) + height, 2, r ? WorldGen.genRand.Next(6, 12) : WorldGen.genRand.Next(1, 3), direction, Tile);
+
+        int w = 8;
+        for (int i = -w; i <= w; i += 4)
         {
-            List<Vector2> vec2s = new();
-
-            Vector2 p = spot.ToVector2();
-
-            float off = 0f;
-            for (int i = -height; i < height; i += 2)
-            {
-                float x = Easing.KeyFloat(i, -height, height, 0f, 1f, Easing.Linear);
-                off -= (MathHelper.Lerp(1f, 0f, Curve(x)) * dir * 2);
-                float wid = MathHelper.Lerp(Curve(x), 1f, 0.2f) * width * 0.5f;
-                Vector2 pp = p + new Vector2(off + WorldGen.genRand.NextFloat(-wid, wid), i * -2);
-                
-                vec2s.Add(pp);
-            }
-
-            return vec2s;
+            PlaceRectangle(x + i, y + WorldGen.genRand.Next(-2, 1), WorldGen.genRand.Next(3, 6), WorldGen.genRand.Next(2, 6), WorldGen.genRand.NextBool() ? 1 : 2, WorldGen.genRand.Next(1, 10), direction, MagicStoneTile);
         }
 
-        float Curve(float x)
+        new Shapes.Slime(15, 1f, 0.4f).Perform(new Point(x, y + 2),
+            new Actions.PlaceTile(StoneTile));
+        new Shapes.Slime(15, 1f, 0.4f).Perform(new Point(x, y + 2),
+            new Actions.Smooth());
+        
+        void PlaceRectangle(int xx, int yy, int wid, int hei, int topInterval, int sideInterval, int direction, ushort tileType)
         {
-            float xx = Easing.KeyFloat(x, 0f, 0.5f, 0f, 1f, Easing.InSine);
-            xx = Easing.KeyFloat(x, 0.5f, 1f, 1f, 0f, Easing.OutSine, xx);
-            return xx;
+            int topY = yy;
+            int topX = xx;
+            for (int j = 0; j >= -hei; j--)
+            {
+                int widthStart = -(wid / 2);
+                widthStart -= direction * (j / sideInterval);
+
+                if (j % sideInterval == 0)
+                {
+                    new Shapes.Rectangle(new Rectangle(widthStart, j, wid, sideInterval + 2)).Perform(new Point(xx, yy - sideInterval),
+                        new CustomGenActions.SetTileFromNone(tileType));
+                    
+                    topY = j;
+                    topX = widthStart;
+                    topX += (wid / 2);
+                }
+            }
+
+            float k = 0f;
+            for (int i = (-wid / 2) * direction; i <= (wid / 2) * direction; i += direction)
+            {
+                if (k % 1f >= 0.5f)
+                {
+                    if (!Main.tile[xx + topX + i, yy + topY - (int)k - 1].HasTile)
+                    {
+                        WorldGen.PlaceTile(xx + topX + i, yy - sideInterval + topY - (int)k - 1, tileType);
+                        Main.tile[xx + topX + i, yy - sideInterval + topY - (int)k - 1].halfBrick(true);
+                    }
+                }
+                
+                k += (float)(1f / topInterval);
+                
+                for (int j = 0; j < k; j++)
+                {
+                    WorldGen.PlaceTile(xx + topX + i, yy - sideInterval + topY - j, tileType);
+                }
+            }
         }
     }
 
@@ -195,7 +208,6 @@ public class MeteorGeneration
                 }
             }
         }
-
 
         // Grounded rubble (3x2)
         for (int k = 0; k < 10; k++)
@@ -250,6 +262,10 @@ public class MeteorGeneration
         pt = pt.Grounded();
         new Shapes.Slime(20, 1, 1.2).Perform(pt, Actions.Chain(
             new CustomGenActions.SetTileFromNone((ushort)MeteoriteOre),
+            new Actions.Smooth(true)
+        ));
+        new Shapes.Slime(20, 1.5, 0.8).Perform(pt + new Point(0, 16), Actions.Chain(
+            new CustomGenActions.SetTileFromNone((ushort)CharredSoil),
             new Actions.Smooth(true)
         ));
     }
