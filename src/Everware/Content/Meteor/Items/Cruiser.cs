@@ -295,8 +295,12 @@ public class MeteorCruiserPlayer : ModPlayer
     {
         DashCooldown = 90;
 
-        Player.velocity.X = direction * 35;
-        
+        if (Main.netMode != NetmodeID.SinglePlayer && Main.LocalPlayer == Player)
+        {
+            Player.velocity.X = direction * 35;
+            NetMessage.SendData(MessageID.PlayerControls, number: Player.whoAmI);
+        }
+
         SoundEngine.PlaySound(Assets.Sounds.Gear.Mount.MeteorCruiserMount.Asset, Player.Center);
         ScreenEffects.AddScreenShake(Player.Center, 4);
         Main.instance.CameraModifiers.Add(new PunchCameraModifier(Player.Center, -Player.velocity, 0.2f, 3f, 20));
@@ -315,13 +319,11 @@ public class MeteorCruiserPlayer : ModPlayer
                     if (Player.controlRight && Player.releaseRight && Player.doubleTapCardinalTimer[2] < 15 &&
                         Player.doubleTapCardinalTimer[3] == 0)
                     {
-                        TargetLocationVelocity = Math.Abs(TargetLocationVelocity);
                         Dash(1);
                     }
                     else if (Player.controlLeft && Player.releaseLeft && Player.doubleTapCardinalTimer[3] < 15 &&
                              Player.doubleTapCardinalTimer[2] == 0)
                     {
-                        TargetLocationVelocity = -Math.Abs(TargetLocationVelocity);
                         Dash(-1);
                     }
                 }
@@ -371,15 +373,6 @@ public class MeteorCruiserPlayer : ModPlayer
                 new SmallMistFade(Player.MountedCenter + new Vector2(Direction * -30 + Main.rand.NextFloat(-7, 7), -10 + Main.rand.NextFloat(-3, 3)).RotatedBy(Player.fullRotation), new Vector2(0, -2), Color.Black.MultiplyRGBA(new(0f, 0f, 0f, intensity)), new(0.7f)) {Rotation = Main.rand.NextFloat(360f)}.Spawn();
             }
             
-            if (Main.netMode == NetmodeID.MultiplayerClient)
-            {
-                T++;
-                if (T % 10 == 0)
-                {
-                    NetMessage.SendData(MessageID.PlayerControls, number: Player.whoAmI);
-                }
-            }
-            
             if (Transparency <= 0f)
                 OldPositions.Clear();
             
@@ -394,42 +387,47 @@ public class MeteorCruiserPlayer : ModPlayer
                 OldPositions.Clear();
                 CruiserMounted = true;
             }
+            
+                if (BumpCooldown < 0)
+                {
+                    if (Math.Abs(Player.velocity.X) > 2)
+                        Transparency = MathHelper.Lerp(Transparency, 1f, 0.075f);
+                    else
+                        Transparency = MathHelper.Lerp(Transparency, -0.1f, 0.1f);
+                    
+                    if (Player.controlLeft)
+                    {
+                        if (Main.netMode != NetmodeID.SinglePlayer && Main.LocalPlayer == Player)
+                            Player.velocity.X -= 0.6f;
 
-            if (BumpCooldown < 0)
-            {
-                if (Math.Abs(Player.velocity.X) > 2)
-                    Transparency = MathHelper.Lerp(Transparency, 1f, 0.075f);
+                        Direction = Math.Sign(Player.velocity.X);
+                    }
+                    else if (Player.controlRight)
+                    {
+                        if (Main.netMode != NetmodeID.SinglePlayer && Main.LocalPlayer == Player)
+                            Player.velocity.X += 0.6f;
+
+                        Direction = Math.Sign(Player.velocity.X);
+                    }
+                    else
+                    {
+                        Player.velocity.X = (float)(Math.Max((Math.Abs(Player.velocity.X) - 0.2), 0.1) * Math.Sign(Player.velocity.X));
+                    }
+                }
                 else
-                    Transparency = MathHelper.Lerp(Transparency, -0.1f, 0.1f);
-                
-                OldPositions.ForEach(A => { A.X -= (Math.Sign(Player.velocity.X) * 2); });
-                
-                if (Player.controlLeft)
                 {
-                    Player.velocity.X -= 0.6f;
-
-                    Direction = Math.Sign(Player.velocity.X);
+                    Player.velocity.X *= 0.98f;
+                    Player.fullRotation += (float)Math.Sin(ShakeAnimation / 2f) * 0.002f * ShakeAnimation;
                 }
-                else if (Player.controlRight)
-                {
-                    Player.velocity.X += 0.6f;
-
-                    Direction = Math.Sign(Player.velocity.X);
-                }
-                else
-                {
-                    Player.velocity.X = (float)(Math.Max((Math.Abs(Player.velocity.X) - 0.2), 0.1) * Math.Sign(Player.velocity.X));
-                }
-            }
-            else
-            {
-                Player.velocity.X *= 0.98f;
-                Player.fullRotation += (float)Math.Sin(ShakeAnimation / 2f) * 0.002f * ShakeAnimation;
-            }
+            OldPositions.ForEach(A => { A.X -= (Math.Sign(Player.velocity.X) * 2); });
 
             ShakeAnimation *= 0.9f;
-            
-            Player.velocity.X = MathHelper.Lerp(Player.velocity.X, Math.Clamp(Player.velocity.X, -MaxVelocity, MaxVelocity), 0.1f);
+
+            if (Main.netMode != NetmodeID.SinglePlayer && Main.LocalPlayer == Player)
+            {
+                Player.velocity.X = MathHelper.Lerp(Player.velocity.X,
+                    Math.Clamp(Player.velocity.X, -MaxVelocity, MaxVelocity), 0.1f);
+            }
 
             TargetLocation = new Vector2(Player.Center.X + (Player.velocity.X * 5), Player.Center.Y);
             
@@ -458,7 +456,11 @@ public class MeteorCruiserPlayer : ModPlayer
                         posToCheck + Player.velocity, 1,
                         60))
                 {
-                    Player.velocity.X = -Player.velocity.X * 0.75f;
+                    if (Main.netMode != NetmodeID.SinglePlayer && Main.LocalPlayer == Player)
+                    {
+                        Player.velocity.X = -Player.velocity.X * 0.75f;
+                    }
+
                     BumpCooldown = 120;
                     ScreenEffects.AddScreenShake(Player.Center, 12, 0.85f);
                     Sound.Volume = 0f;
@@ -470,16 +472,25 @@ public class MeteorCruiserPlayer : ModPlayer
                 }
             }
 
-            Player.velocity.Y = (Target.Y - Player.Center.Y) * 0.1f;
-            
-            Player.velocity.X += DashVelocity;
-            Player.direction = Direction;
+            if (Main.netMode != NetmodeID.SinglePlayer && Main.LocalPlayer == Player)
+            {
+                Player.velocity.Y = (Target.Y - Player.Center.Y) * 0.1f;
+
+                Player.velocity.X += DashVelocity;
+            }
+
+            Player.direction = Player.GetModPlayer<MeteorCruiserPlayer>().Direction;
             Player.fullRotation = MathHelper.Lerp(Player.fullRotation, MathHelper.ToRadians(Player.velocity.Y) * Direction, 0.1f);
                 
             Player.gravity = 0;
             Player.shimmering = true;
             Player.shimmerTransparency = 0f;
             Player.sitting.isSitting = true;
+            
+            if (Main.LocalPlayer == Player && Main.netMode != NetmodeID.SinglePlayer)
+            {
+                NetMessage.SendData(MessageID.PlayerControls, number: Player.whoAmI);
+            }
         }
         else
         {
@@ -489,7 +500,6 @@ public class MeteorCruiserPlayer : ModPlayer
                 Sound.Stop();
                 Sound = null;
             }
-            TargetLocation = Vector2.Zero;
             CruiserMounted = false;
         }
     }
