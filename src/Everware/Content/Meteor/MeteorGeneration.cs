@@ -22,6 +22,7 @@ public class MeteorGeneration
     public static readonly int StarCrossedGrass = ModContent.TileType<StarCrossedGrassTile>();
     public static readonly int StarCrossedFoliage = ModContent.TileType<StarCrossedFoliage>();
     public static readonly int CharredStone = ModContent.TileType<CharredStoneTile>();
+    public static readonly int MagicPrism = TileID.Cobalt;
     public static readonly int MagicStone = ModContent.TileType<MagicStoneTile>();
     public static readonly int MeteoriteOre = ModContent.TileType<Meteorite>();
     public static List<int> BlacklistedBlocks => [
@@ -123,27 +124,25 @@ public class MeteorGeneration
         PlaceRubble();
     }
 
-    public static void PlacePrism(int x, int y, int height, int direction)
+    public static void PlacePrism(int x, int y, int wid, int height, int direction, int div = 1, int horizontality = 0)
     {
-        ushort Tile = TileID.BlueStarryGlassBlock;
-        ushort StoneTile = (ushort)ModContent.TileType<CharredStoneTile>();
-        ushort MagicStoneTile = (ushort)ModContent.TileType<MagicStoneTile>();
-
-        PlaceRectangle(x, y, WorldGen.genRand.Next(6, 9), WorldGen.genRand.Next(7, 13) + (height * 2), 3, WorldGen.genRand.Next(3, 6), direction, Tile);
+        ushort Tile = (ushort)MagicPrism;
+        ushort StoneTile = (ushort)CharredStone;
+        ushort MagicStoneTile = (ushort)MagicStone;
+        
+        PlaceRectangle(x, y, WorldGen.genRand.Next(6, 9) / div, WorldGen.genRand.Next(7, 13) + (height * 2) / div, 3, WorldGen.genRand.Next(3, 6) - horizontality, direction, Tile);
         
         bool r = WorldGen.genRand.NextBool();
-        PlaceRectangle(x + (r ? -direction * 5 : direction * 5), y, WorldGen.genRand.Next(3, 6), WorldGen.genRand.Next(3, 4) + height, 2, r ? WorldGen.genRand.Next(6, 12) : WorldGen.genRand.Next(1, 3), direction, Tile);
+        PlaceRectangle(x + (r ? -direction * 5 : direction * 5), y, WorldGen.genRand.Next(3, 6) / div, (WorldGen.genRand.Next(3, 4) + height) / div, 2, r ? WorldGen.genRand.Next(6, 12) - horizontality : WorldGen.genRand.Next(1, 3), direction, Tile);
 
         int w = 8;
         for (int i = -w; i <= w; i += 4)
         {
-            PlaceRectangle(x + i, y + WorldGen.genRand.Next(-2, 1), WorldGen.genRand.Next(3, 6), WorldGen.genRand.Next(2, 6), WorldGen.genRand.NextBool() ? 1 : 2, WorldGen.genRand.Next(1, 10), direction, MagicStoneTile);
+            PlaceRectangle(x + i, y + WorldGen.genRand.Next(-2, 1), WorldGen.genRand.Next(3, 6) / div, WorldGen.genRand.Next(2, 6) / div, WorldGen.genRand.NextBool() ? 1 : 2, WorldGen.genRand.Next(1, 10), direction, MagicStoneTile);
         }
 
-        new Shapes.Slime(15, 1f, 0.4f).Perform(new Point(x, y + 2),
-            new Actions.PlaceTile(StoneTile));
-        new Shapes.Slime(15, 1f, 0.4f).Perform(new Point(x, y + 2),
-            new Actions.Smooth());
+        new Shapes.Slime(15 / div, 1f, 0.7f).Perform(new Point(x, y + (9 / div)),
+            new CustomGenActions.SetCharredStone());
         
         void PlaceRectangle(int xx, int yy, int wid, int hei, int topInterval, int sideInterval, int direction, ushort tileType)
         {
@@ -166,14 +165,17 @@ public class MeteorGeneration
             }
 
             float k = 0f;
-            for (int i = (-wid / 2) * direction; i <= (wid / 2) * direction; i += direction)
+            for (int ii = (-wid / 2) * direction; ii != (wid / 2) * direction; ii += direction)
             {
+                int xoff = direction;
+                
                 if (k % 1f >= 0.5f)
                 {
-                    if (!Main.tile[xx + topX + i, yy + topY - (int)k - 1].HasTile)
+                    if (!Main.tile[xx + xoff + topX + ii, yy - sideInterval + topY - (int)k - 1].HasTile)
                     {
-                        WorldGen.PlaceTile(xx + topX + i, yy - sideInterval + topY - (int)k - 1, tileType);
-                        Main.tile[xx + topX + i, yy - sideInterval + topY - (int)k - 1].halfBrick(true);
+                        WorldGen.PlaceTile(xx + xoff + topX + ii, yy - sideInterval + topY - (int)k - 1, tileType, true);
+                        
+                        Main.tile[xx + xoff + topX + ii, yy - sideInterval + topY - (int)k - 1].halfBrick(true);
                     }
                 }
                 
@@ -181,7 +183,7 @@ public class MeteorGeneration
                 
                 for (int j = 0; j < k; j++)
                 {
-                    WorldGen.PlaceTile(xx + topX + i, yy - sideInterval + topY - j, tileType);
+                    WorldGen.PlaceTile(xx + xoff + topX + ii, yy - sideInterval + topY - j, tileType, true);
                 }
             }
         }
@@ -254,13 +256,33 @@ public class MeteorGeneration
 
         bool RegionEligibleForRubble(int x, int y, int wid, int hei)
         {
-            return !WorldGenUtils.SquareContains(x, y, wid, hei, (ushort)ModContent.TileType<Meteorite>()) && !WorldGenUtils.SquareContains(x, y, wid, hei, (ushort)ModContent.TileType<MagicStoneTile>());
+            return !WorldGenUtils.SquareContains(x, y, wid, hei, (ushort)MeteoriteOre) && !WorldGenUtils.SquareContains(x, y, wid, hei, (ushort)MagicStone) && !WorldGenUtils.SquareContains(x, y, wid, hei, (ushort)MagicPrism);
         }
     }
     public static void GenerateMeteor(Point pt)
     {
         pt = pt.Grounded();
-        new Shapes.Slime(20, 1, 1.2).Perform(pt, Actions.Chain(
+
+        Point[] pts = new Point[4]
+        {
+            pt + new Point(-47, 0),
+            pt + new Point(47, 0),
+            pt + new Point(-32, 0),
+            pt + new Point(32, 0)
+        };
+
+        for (int i = 0; i < pts.Length; i++)
+        {
+            Point p = pts[i].Grounded();
+            p.Y -= 20;
+            p = p.Grounded();
+            p.Y += 6;
+            PlacePrism(p.X, p.Y, i < 2 ? 10 : 6, i < 2 ? 5 : 3, i % 2 == 0 ? -1 : 1, horizontality: i < 2 ? 0 : 2);
+        }
+        
+        pt = pt.Grounded();
+        
+        new Shapes.Slime(20, 1, 1.2).Perform(pt - new Point(0, 10), Actions.Chain(
             new CustomGenActions.SetTileFromNone((ushort)MeteoriteOre),
             new Actions.Smooth(true)
         ));

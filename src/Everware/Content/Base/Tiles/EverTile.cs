@@ -171,10 +171,12 @@ public abstract class EverTile : ModTile
 
             using (ExtraTarget.Scope(clearColor: Color.Transparent))
             {
+                Vector2 padding = DrawingUtils.TilemapPadding();
+                
                 Main.spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, Main.DefaultSamplerState, null, Main.Rasterizer, null, Main.GameViewMatrix.EffectMatrix);
-                for (int i = -16; i < (Main.screenWidth / 16) + 16; i++)
+                for (int i = -16 - (int)padding.X; i < (Main.screenWidth / 16) + 16 + (int)padding.X; i++)
                 {
-                    for (int j = -16; j < (Main.screenHeight / 16) + 16; j++)
+                    for (int j = -16 - (int)padding.Y; j < (Main.screenHeight / 16) + 16 + (int)padding.Y; j++)
                     {
                         Point topLeft = (Main.screenPosition / 16).ToPoint();
 

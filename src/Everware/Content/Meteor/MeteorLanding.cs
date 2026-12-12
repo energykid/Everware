@@ -657,8 +657,19 @@ public static class MeteorLanding
         meteor_locator_thread.Start();
     }
 
+    /// TODO: TURN TRAILER_WORLD_DEBUG OFF before releasing on the workshop!
+    /// This variable is intended to be used with a specific seed so that the meteor always spawns on the right side with that seed.
+    /// This is TEMPORARY BEHAVIOR to ensure that the meteor will show up in a location decently-compatible with WIP worldgen.
+    public static bool TRAILER_WORLD_DEBUG => true; 
+    /// IMPORTANT: USE SEED 2.4.2.0.1474461380 WHEN THIS VALUE IS ENABLED
+    /// 
     private static bool IsPositionBlacklisted(Point pt)
     {
+        if (TRAILER_WORLD_DEBUG)
+        {
+            if (pt.X < Main.spawnTileX) return true;
+        }
+        
         // if the tile at this exact spot is blacklisted, explode the rest of this logic right now
         if (Main.tile[pt].HasTile && MeteorGeneration.BlacklistedBlocks.Contains(Main.tile[pt].TileType)) return true;
 

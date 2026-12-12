@@ -33,12 +33,12 @@ public class Meteorite : EverTile
 
     public override void ExtraPostDrawEverything()
     {
-        int padding = 2;
+        Vector2 padding = DrawingUtils.TilemapPadding();
         Point p1 = Main.screenPosition.ToTileCoordinates();
         Point p2 = Main.ScreenSize.ToVector2().ToTileCoordinates();
-        for (int i = p1.X - padding; i < p1.X + p2.X + padding; i++)
+        for (int i = p1.X - (int)padding.X; i < p1.X + p2.X + padding.X; i++)
         {
-            for (int j = p1.Y - padding; j < p1.Y + p2.Y + padding; j++)
+            for (int j = p1.Y - (int)padding.Y; j < p1.Y + p2.Y + padding.Y; j++)
             {
                 if (Main.tile[i, j].TileType == Type)
                 {
@@ -47,7 +47,9 @@ public class Meteorite : EverTile
                         var asset = Assets.Textures.Meteor.Tiles.MeteoriteTile_Merge.Asset;
 
                         Vector2 ii = new Vector2(i, j) + new Vector2(0, 1).RotatedBy(k * MathHelper.PiOver2);
-                        if (Main.tile[ii.ToPoint()].TileType == ModContent.TileType<CharredSoilTile>())
+                        if (Main.tile[ii.ToPoint()].TileType == ModContent.TileType<CharredSoilTile>() ||
+                            Main.tile[ii.ToPoint()].TileType == ModContent.TileType<CharredStoneTile>() || 
+                            Main.tile[ii.ToPoint()].TileType == ModContent.TileType<MagicStoneTile>())
                         {
                             Main.EntitySpriteDraw(asset.Value, new Vector2(i * 16, j * 16) + new Vector2(8, 8) - Main.screenPosition,
                                 asset.Frame(), Lighting.GetColor(i, j), k * MathHelper.PiOver2, asset.Frame().Size() / 2, 1f, SpriteEffects.None);
@@ -83,8 +85,6 @@ public class Meteorite : EverTile
         effect.Parameters.NoiseScale = new Vector2(2f, 1f) * 0.6f;
         effect.Parameters.ScreenResolution = ExtraTarget.Target.Size() / 2f;
         effect.Parameters.NoiseResolution = Assets.Textures.Misc.PerlinNoise.Asset.Size() / 2f;
-        effect.Parameters.CrackTexture = Assets.Textures.Meteor.Tiles.MeteoriteTileOverlay.Asset.Value;
-        effect.Parameters.CrackResolution = Assets.Textures.Meteor.Tiles.MeteoriteTileOverlay.Asset.Size() / 2f;
         effect.Parameters.OutlineColor1 = new Color(58, 43, 58).ToVector4();
         effect.Parameters.OutlineColor2 = new Color(143, 43, 58).ToVector4();
 

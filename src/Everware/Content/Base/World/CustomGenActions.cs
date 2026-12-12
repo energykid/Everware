@@ -190,6 +190,27 @@ public class CustomGenActions
             return UnitApply(origin, x, y, args);
         }
     }
+    public class SetCharredStone : GenAction
+    {
+        public SetCharredStone() { }
+
+        public override bool Apply(Point origin, int x, int y, params object[] args)
+        {
+            if (Main.tile[x, y].HasTile)
+            {
+                Main.tile[x, y].TileType = (ushort)MeteorGeneration.CharredStone;
+                Main.tile[x, y].slope((byte)SlopeType.Solid);
+                Main.tile[x, y].halfBrick(false);
+            }
+            else
+            {
+                WorldGen.PlaceTile(x, y, (ushort)MeteorGeneration.CharredStone, true);
+            }
+
+            WorldUtils.TileFrame(x, y);
+            return UnitApply(origin, x, y, args);
+        }
+    }
 
     public class SetTileFromNone : GenAction
     {
