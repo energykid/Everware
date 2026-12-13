@@ -79,13 +79,18 @@ public class Meteorite : EverTile
         var effect = Assets.Effects.Meteor.MeteoriteTileCracks.CreateGlow();
 
         effect.Parameters.NoiseTexture = Assets.Textures.Misc.PerlinNoise.Asset.Value;
+        effect.Parameters.CrackTexture = Assets.Textures.Meteor.Tiles.MeteoriteNoise.Asset.Value;
         effect.Parameters.Lightmap = LightmapSystem.ScreenLightmap.Target;
-        effect.Parameters.ScreenPosition = new Vector2(RoundedScreenPosition.X / ExtraTarget.Target.Width, RoundedScreenPosition.Y / ExtraTarget.Target.Height * Main.LocalPlayer.gravDir);
-        effect.Parameters.Progress = Main.LocalPlayer.gravDir == 1 ? GlobalTimer.Value / 10 : GlobalTimer.Value / -10;
+        effect.Parameters.ScreenPosition = new Vector2(RoundedScreenPosition.X / ExtraTarget.Target.Width, RoundedScreenPosition.Y / ExtraTarget.Target.Height * Main.LocalPlayer.gravDir) * (ExtraTarget.Target.Size() / Assets.Textures.Meteor.Tiles.MeteoriteNoise.Asset.Size());
+        effect.Parameters.Progress = (Main.LocalPlayer.gravDir == 1 ? GlobalTimer.Value / 10 : GlobalTimer.Value / -10) * -0.005f;
         effect.Parameters.NoiseScale = new Vector2(2f, 1f) * 0.6f;
         effect.Parameters.ScreenResolution = ExtraTarget.Target.Size() / 2f;
-        effect.Parameters.NoiseResolution = Assets.Textures.Misc.PerlinNoise.Asset.Size() / 2f;
-        effect.Parameters.OutlineColor1 = new Color(58, 43, 58).ToVector4();
+        effect.Parameters.NoiseResolution = Assets.Textures.Meteor.Tiles.MeteoriteNoise.Asset.Size() / 2f;
+        effect.Parameters.CrackColors = new Vector4[3]
+        {
+            Color.OrangeRed.ToVector4(), Color.Orange.ToVector4(), Color.Bisque.ToVector4()
+        };
+        effect.Parameters.OutlineColor1 = new Color(28, 17, 28).ToVector4();
         effect.Parameters.OutlineColor2 = new Color(143, 43, 58).ToVector4();
 
         effect.Apply();

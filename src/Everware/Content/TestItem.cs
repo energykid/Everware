@@ -27,7 +27,6 @@ public class TestItem : EverItem
         if (player.ItemAnimationJustStarted)
         {
             Point p = Main.MouseWorld.ToTileCoordinates();
-            MeteorGeneration.PlacePrism(p.X, p.Y, 4, Main.rand.NextBool() ? -1 : 1);
         }
         return base.UseItem(player);
     }
