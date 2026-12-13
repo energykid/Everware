@@ -24,11 +24,25 @@ public class Meteorite : EverTile
         Main.tileMerge[Type][ModContent.TileType<CharredSoilTile>()] = true;
         TileID.Sets.TouchDamageHot[Type] = true;
         MinPick = 50;
+        Main.tileLighted[Type] = true;
         RegisterItemDrop(ItemID.Meteorite);
     }
     public override void ModifyFrameMerge(int i, int j, ref int up, ref int down, ref int left, ref int right, ref int upLeft, ref int upRight, ref int downLeft, ref int downRight)
     {
         WorldGen.TileMergeAttempt(-2, ModContent.TileType<CharredSoilTile>(), ref up, ref down, ref left, ref right, ref upLeft, ref upRight, ref downLeft, ref downRight);
+    }
+
+    public override void ModifyLight(int i, int j, ref float r, ref float g, ref float b)
+    {
+        float dist = (new Vector2(i, j).Distance(MeteorLanding.MeteorPosition.ToVector2()));
+        float intensity = (float)Math.Sin(-(GlobalTimer.Value / 50f) + dist / 5f);
+
+        r = 0.2f + (0.1f * intensity);
+        g = 0.12f + (0.06f * intensity);
+
+        intensity /= (dist / 100);
+        
+        base.ModifyLight(i, j, ref r, ref g, ref b);
     }
 
     public override void ExtraPostDrawEverything()
@@ -76,6 +90,20 @@ public class Meteorite : EverTile
     }
     public override void ExtraDrawEverything()
     {
+        var glowEffect = Assets.Effects.Misc.GlowBlur.CreateEffect();
+
+        glowEffect.Parameters.Color = new Color(80, 5, 0).ToVector4() * 0.4f;
+        glowEffect.Parameters.Radius = 0.02f + ((float)Math.Sin(GlobalTimer.Value / 25f) * 0.005f);
+        
+        glowEffect.Apply();
+        
+        Main.spriteBatch.End(out var sb);
+        Main.spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.Additive, Main.DefaultSamplerState, null, Main.Rasterizer, glowEffect.Shader, Main.GameViewMatrix.TransformationMatrix);
+
+        Main.spriteBatch.Draw(ExtraTarget.Target, ScreenOffset, ExtraTarget.Target.Bounds, Color.White, 0f, Vector2.Zero, 1f, Main.GameViewMatrix.Effects, 0f);
+        
+        Main.spriteBatch.End();
+        
         var effect = Assets.Effects.Meteor.MeteoriteTileCracks.CreateGlow();
 
         effect.Parameters.NoiseTexture = Assets.Textures.Misc.PerlinNoise.Asset.Value;
@@ -98,7 +126,6 @@ public class Meteorite : EverTile
 
         effect.Apply();
 
-        Main.spriteBatch.End(out var sb);
         Main.spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, Main.DefaultSamplerState, null, Main.Rasterizer, effect.Shader, Main.GameViewMatrix.TransformationMatrix);
 
         Main.spriteBatch.Draw(ExtraTarget.Target, ScreenOffset, ExtraTarget.Target.Bounds, Color.Yellow, 0f, Vector2.Zero, 1f, Main.GameViewMatrix.Effects, 0f);
