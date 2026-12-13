@@ -4,6 +4,9 @@ using Everware.Content.Base.NPCs;
 using Everware.Content.Base.ParticleSystem;
 using Everware.Utils;
 using System.IO;
+using Everware.Content.EyeOfCthulhu.Drops;
+using Everware.Content.Meteor;
+using Terraria.GameContent.ItemDropRules;
 using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader.IO;
@@ -25,6 +28,12 @@ public class EyeOfCthulhu : GlobalNPC
     public override bool IsLoadingEnabled(Mod mod)
     {
         return StyleSettings.EoCEnabled;
+    }
+
+    public override void ModifyNPCLoot(NPC npc, NPCLoot npcLoot)
+    {
+        base.ModifyNPCLoot(npc, npcLoot);
+        npcLoot.Add(new CommonDrop(ModContent.ItemType<Hungrimoire>(), MeteorLanding.TRAILER_WORLD_DEBUG ? 1 : 4));
     }
 
     // Tendril 0: front left
