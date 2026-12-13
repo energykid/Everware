@@ -232,6 +232,34 @@ public class CustomGenActions
             return UnitApply(origin, x, y, args);
         }
     }
+    public class SetTileFromNoneReplaceGrass : GenAction
+    {
+        private ushort id;
+        private ushort grassID;
+        public SetTileFromNoneReplaceGrass(ushort ID, ushort GrassID)
+        {
+            id = ID;
+            grassID = GrassID;
+        }
+
+        public override bool Apply(Point origin, int x, int y, params object[] args)
+        {
+            if (!Main.tile[x, y].HasTile || !Main.tileSolid[Main.tile[x, y].TileType])
+            {
+                WorldGen.KillTile(x, y, false, false, true);
+                WorldGen.PlaceTile(x, y, id, true);
+            }
+
+            if (Main.tile[x, y].HasTile && Main.tile[x, y].TileType == grassID)
+            {
+                WorldGen.KillTile(x, y, false, false, true);
+                WorldGen.PlaceTile(x, y, id, true);
+            }
+
+            WorldUtils.TileFrame(x, y, true);
+            return UnitApply(origin, x, y, args);
+        }
+    }
 
     public class SetTileFromOtherSafe : GenAction
     {

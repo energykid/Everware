@@ -138,7 +138,7 @@ public class MeteorGeneration
         int w = 8;
         for (int i = -w; i <= w; i += 4)
         {
-            PlaceRectangle(x + i, y + WorldGen.genRand.Next(-2, 1), WorldGen.genRand.Next(3, 6) / div, WorldGen.genRand.Next(2, 6) / div, WorldGen.genRand.NextBool() ? 1 : 2, WorldGen.genRand.Next(1, 10), direction, MagicStoneTile);
+            PlaceRectangle(x + i, y + WorldGen.genRand.Next(-2, 1), WorldGen.genRand.Next(3, 6) / div, WorldGen.genRand.Next(1, 4) / div, WorldGen.genRand.NextBool() ? 1 : 2, WorldGen.genRand.Next(1, 10), direction, MagicStoneTile);
         }
 
         new Shapes.Slime(15 / div, 1f, 0.7f).Perform(new Point(x, y + (9 / div)),
@@ -156,7 +156,7 @@ public class MeteorGeneration
                 if (j % sideInterval == 0)
                 {
                     new Shapes.Rectangle(new Rectangle(widthStart, j, wid, sideInterval + 2)).Perform(new Point(xx, yy - sideInterval),
-                        new CustomGenActions.SetTileFromNone(tileType));
+                        new CustomGenActions.SetTileFromNoneReplaceGrass(tileType, (ushort)StarCrossedGrass));
                     
                     topY = j;
                     topX = widthStart;
