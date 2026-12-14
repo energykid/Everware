@@ -53,7 +53,6 @@ sampler2D NoiseSampler = sampler_state
     Mipfilter = LINEAR;
 };
 
-
 bool equals(float4 col1, float4 col2)
 {
     return col1.r == col2.r && col1.g == col2.g && col1.b == col2.b && col1.a == col2.a;

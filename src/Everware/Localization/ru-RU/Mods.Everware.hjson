@@ -426,6 +426,11 @@ Items: {
 		// DisplayName: Meteor Floating Rubble Item
 		// Tooltip: ""
 	}
+
+	ScatterstoneItem: {
+		// DisplayName: Scatterstone Item
+		// Tooltip: ""
+	}
 }
 
 Biomes: {

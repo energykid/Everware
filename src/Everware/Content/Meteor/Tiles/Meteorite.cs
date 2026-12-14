@@ -54,7 +54,7 @@ public class Meteorite : EverTile
         {
             for (int j = p1.Y - (int)padding.Y; j < p1.Y + p2.Y + padding.Y; j++)
             {
-                if (Main.tile[i, j].TileType == Type)
+                if (Main.tile[i, j].TileType == Type || Main.tile[i, j].TileType == ModContent.TileType<ScatterstoneTile>())
                 {
                     for (int k = 0; k < 4; k++)
                     {

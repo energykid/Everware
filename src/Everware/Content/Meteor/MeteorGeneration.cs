@@ -22,7 +22,7 @@ public class MeteorGeneration
     public static readonly int StarCrossedGrass = ModContent.TileType<StarCrossedGrassTile>();
     public static readonly int StarCrossedFoliage = ModContent.TileType<StarCrossedFoliage>();
     public static readonly int CharredStone = ModContent.TileType<CharredStoneTile>();
-    public static readonly int MagicPrism = TileID.Cobalt;
+    public static readonly int Scatterstone = ModContent.TileType<ScatterstoneTile>();
     public static readonly int MagicStone = ModContent.TileType<MagicStoneTile>();
     public static readonly int MeteoriteOre = ModContent.TileType<Meteorite>();
     public static List<int> BlacklistedBlocks => [
@@ -126,7 +126,7 @@ public class MeteorGeneration
 
     public static void PlacePrism(int x, int y, int wid, int height, int direction, int div = 1, int horizontality = 0)
     {
-        ushort Tile = (ushort)MagicPrism;
+        ushort Tile = (ushort)Scatterstone;
         ushort StoneTile = (ushort)CharredStone;
         ushort MagicStoneTile = (ushort)MagicStone;
         
@@ -256,7 +256,7 @@ public class MeteorGeneration
 
         bool RegionEligibleForRubble(int x, int y, int wid, int hei)
         {
-            return !WorldGenUtils.SquareContains(x, y, wid, hei, (ushort)MeteoriteOre) && !WorldGenUtils.SquareContains(x, y, wid, hei, (ushort)MagicStone) && !WorldGenUtils.SquareContains(x, y, wid, hei, (ushort)MagicPrism);
+            return !WorldGenUtils.SquareContains(x, y, wid, hei, (ushort)MeteoriteOre) && !WorldGenUtils.SquareContains(x, y, wid, hei, (ushort)MagicStone) && !WorldGenUtils.SquareContains(x, y, wid, hei, (ushort)Scatterstone);
         }
     }
     public static void GenerateMeteor(Point pt)
