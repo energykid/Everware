@@ -1,6 +1,3 @@
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
 using Everware.Common;
 using Everware.Common.Systems;
 using Everware.Content.Base;
@@ -8,9 +5,15 @@ using Everware.Content.Base.Items;
 using Everware.Content.Misc.Particles;
 using Everware.Content.Quarry.Visual;
 using Everware.Utils;
+using Newtonsoft.Json.Linq;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using Terraria.Graphics.CameraModifiers;
 using Terraria.Graphics.Renderers;
 using Terraria.ID;
+using static Everware.Core.AssetReferences.Assets;
+using static Terraria.GameContent.Animations.IL_Actions.Sprites;
 
 namespace Everware.Content.Meteor.Items;
 
@@ -175,9 +178,17 @@ public class Cruiser : ModMount
 
         if (drawPlayer.immuneAlpha < 10)
         {
+
+            float dashVelocity = MathF.Abs(drawPlayer.GetModPlayer<MeteorCruiserPlayer>().DashVelocity);
+            float dashRatio = (dashVelocity / 5f);
+
+
             var asset = Assets.Textures.Meteor.Items.MeteorCruiser_TrailMask.Asset;
             var asset2 = Assets.Textures.Meteor.Items.MeteorCruiser_TrailTexture.Asset;
-            
+
+            asset.Wait();
+            asset2.Wait();
+
             Main.spriteBatch.End(out var sb);
             
             vl += 0.04f + (Math.Abs(drawPlayer.velocity.X) / 2000f);
@@ -218,9 +229,61 @@ public class Cruiser : ModMount
             Main.spriteBatch.Restart(sb with {SamplerState = Main.DefaultSamplerState});
 
             pool.Dispose();
+
+            if (dashVelocity < 0.002f)
+                return base.Draw(playerDrawData, drawType, drawPlayer, ref texture, ref glowTexture, ref drawPosition, ref frame, ref drawColor, ref glowColor, ref rotation, ref spriteEffects, ref drawOrigin, ref drawScale, shadow);
+
+            
+
+            DrawData item = new DrawData(texture, drawPosition, frame, drawColor, drawPlayer.fullRotation, drawOrigin, drawScale, spriteEffects);
+            item.shader = Mount.currentShader;
+            item.Draw(Main.spriteBatch);
+
+            if (glowTexture != null)
+            {
+                item = new DrawData(glowTexture, drawPosition, frame, drawColor * ((float)(int)drawColor.A / 255f), drawPlayer.fullRotation, drawOrigin, drawScale, spriteEffects);
+                item.shader = Mount.currentShader;
+                item.Draw(Main.spriteBatch);
+            }
+
+
+            using (var _ = Main.spriteBatch.Scope())
+            {
+                var flameAsset = Assets.Textures.Meteor.Items.MeteorCruiser_DashMask.Asset;
+                var color = Color.White * Easing.OutSine(dashRatio);
+                float p1 = MathHelper.Lerp(1f, 0f, Main.GlobalTimeWrappedHourly % 1f);
+                float p2 = MathHelper.Lerp(1f, 0f, ((Main.GlobalTimeWrappedHourly) + 0.5f) % 1f);
+
+                var eff1 = Assets.Effects.Misc.GradientClip.CreateEffect();
+                eff1.Parameters.LightingColor = color.ToVector4();
+                eff1.Parameters.ColorClip = p1;
+                eff1.Parameters.ColorClipUpper = pwid(p1);
+                eff1.Parameters.Gradient = Assets.Textures.Meteor.NPCs.MeteorFlameGradient.Asset.Value;
+                eff1.Apply();
+
+                Main.spriteBatch.Begin(sb with { CustomEffect = eff1.Shader });
+                Main.EntitySpriteDraw(flameAsset.Value, drawPosition , flameAsset.Frame(), color, drawPlayer.fullRotation, flameAsset.Size() * 0.5f, drawScale, spriteEffects);
+
+                Main.spriteBatch.End();
+                var eff2 = Assets.Effects.Misc.GradientClip.CreateEffect();
+                eff2.Parameters.LightingColor = color.ToVector4();
+                eff2.Parameters.ColorClip = p2;
+                eff2.Parameters.ColorClipUpper = pwid(p2);
+                eff2.Parameters.Gradient = Assets.Textures.Meteor.NPCs.MeteorFlameGradient.Asset.Value;
+                eff2.Apply();
+                Main.spriteBatch.Begin(sb with { CustomEffect = eff2.Shader });
+
+                Main.EntitySpriteDraw(flameAsset.Value, drawPosition, flameAsset.Frame(), color, drawPlayer.fullRotation, flameAsset.Size() * 0.5f, drawScale, spriteEffects);
+
+                Main.spriteBatch.Restart(sb);
+            }
+
+            return false;
         }
-        
+
+
         return base.Draw(playerDrawData, drawType, drawPlayer, ref texture, ref glowTexture, ref drawPosition, ref frame, ref drawColor, ref glowColor, ref rotation, ref spriteEffects, ref drawOrigin, ref drawScale, shadow);
+        float pwid(float i) { return (i * 2f); }
     }
 }
 
@@ -294,10 +357,10 @@ public class MeteorCruiserPlayer : ModPlayer
     public void Dash(int direction)
     {
         DashCooldown = 90;
-
         if (Main.LocalPlayer == Player)
         {
-            Player.velocity.X = direction * 35;
+            //Player.velocity.X = direction * 35;
+            DashVelocity += 5 * direction;
             NetMessage.SendData(MessageID.PlayerControls, number: Player.whoAmI);
         }
 
