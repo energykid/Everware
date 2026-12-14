@@ -7,13 +7,13 @@ namespace Everware.Content.Meteor.Tiles;
 
 public class CharredStone : EverPlaceableItem
 {
-    public override string Texture => "Everware/Assets/Textures/Meteor/Tiles/MagicStoneItem";
+    public override string Texture => "Everware/Assets/Textures/Meteor/Tiles/CharredStoneItem";
     public override int PlacementID => ModContent.TileType<CharredStoneTile>();
 }
 
 public class CharredStoneTile : EverTile
 {
-    public override string Texture => "Everware/Assets/Textures/Meteor/Tiles/MagicStoneTile";
+    public override string Texture => "Everware/Assets/Textures/Meteor/Tiles/CharredStoneTile";
     public override void SetStaticDefaults()
     {
         base.SetStaticDefaults();

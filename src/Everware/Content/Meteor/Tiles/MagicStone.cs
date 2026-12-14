@@ -86,22 +86,4 @@ public class MagicStoneItem : EverPlaceableItem
 {
     public override string Texture => "Everware/Assets/Textures/Meteor/Tiles/MagicStoneItem";
     public override int PlacementID => ModContent.TileType<MagicStoneTile>();
-
-    public override void PostDrawInInventory(SpriteBatch spriteBatch, Vector2 position, Rectangle frame, Color drawColor, Color itemColor,
-        Vector2 origin, float scale)
-    {
-        var asset = Assets.Textures.Meteor.Tiles.MagicStoneItem_Glow.Asset;
-        spriteBatch.Draw(asset.Value, position, asset.Frame(), Color.White, 0f, origin, scale, SpriteEffects.None, 0f);
-    }
-
-    public override void PostDrawInWorld(WorldItem item, SpriteBatch spriteBatch, Color lightColor, Color alphaColor, float rotation,
-        float scale, int whoAmI)
-    {
-        var asset = Assets.Textures.Meteor.Tiles.MagicStoneItem_Glow.Asset;
-        Rectangle frame = asset.Frame();
-        Vector2 origin = frame.Size() / 2f;
-        Vector2 vector2 = new Vector2((item.width / 2f) - origin.X, (item.height - frame.Height));
-        Vector2 position = item.position - Main.screenPosition + origin + vector2;
-        spriteBatch.Draw(asset.Value, position, asset.Frame(), Color.White, rotation, origin, scale, SpriteEffects.None, 0f);
-    }
 }

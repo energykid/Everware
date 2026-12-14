@@ -7,6 +7,7 @@ namespace Everware.Content;
 
 public class TestItem : EverItem
 {
+    public static Vector2 ScreenLock = Vector2.Zero;
     public override string Texture => "Everware/Assets/Textures/Misc/TestItem";
     public override bool IsLoadingEnabled(Mod mod)
     {
