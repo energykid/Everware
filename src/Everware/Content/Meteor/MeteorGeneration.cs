@@ -267,8 +267,8 @@ public class MeteorGeneration
         {
             pt + new Point(-47, 0),
             pt + new Point(47, 0),
-            pt + new Point(-32, 0),
-            pt + new Point(32, 0)
+            pt + new Point(-28, 0),
+            pt + new Point(28, 0)
         };
 
         for (int i = 0; i < pts.Length; i++)
@@ -277,7 +277,7 @@ public class MeteorGeneration
             p.Y -= 20;
             p = p.Grounded();
             p.Y += 6;
-            PlacePrism(p.X, p.Y, i < 2 ? 10 : 6, i < 2 ? 5 : 3, i % 2 == 0 ? -1 : 1, horizontality: i < 2 ? 0 : 2);
+            PlacePrism(p.X, p.Y, i < 2 ? 10 : 6, i < 2 ? 5 : 3, i % 2 == 0 ? -1 : 1, horizontality: i < 2 ? 2 : 0);
         }
         
         pt = pt.Grounded();
