@@ -101,16 +101,14 @@ float4 Effect(float2 coords : TEXCOORD0, float4 color : COLOR0) : COLOR0
         }
     }
     
+    compositeLightColor.b *= 0.5;
+    
     if (edgePixel(coords, pixelLength, uImage0)) compositeLightColor = baseCompositeLightColor;
     
     col = lerp(col, float4(0.2, 0.2, 0.5, col.a), avg(compositeLightColor.rgb));
     
-    compositeLightColor *= 1.5;
-    compositeLightColor.b *= 0.5;
-    compositeLightColor.g *= 0.9;
-    
     if (col.a < 1.0) return float4(0.0, 0.0, 0.0, 0.0);
-    return col * float4(col2.r, col2.g, col2.b, 1.0) + (shine * ShineColor) + compositeLightColor;
+    return col * light * float4(col2.r, col2.g, col2.b, 1.0) + (shine * ShineColor * light) + compositeLightColor;
 }
 
 technique Shader
