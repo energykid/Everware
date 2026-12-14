@@ -124,10 +124,9 @@ public class MeteorGeneration
         PlaceRubble();
     }
 
-    public static void PlacePrism(int x, int y, int wid, int height, int direction, int div = 1, int horizontality = 0)
+    public static void PlacePrism(int x, int y, int wd, int height, int direction, int div = 1, int horizontality = 0)
     {
         ushort Tile = (ushort)Scatterstone;
-        ushort StoneTile = (ushort)CharredStone;
         ushort MagicStoneTile = (ushort)MagicStone;
         
         PlaceRectangle(x, y, WorldGen.genRand.Next(6, 9) / div, WorldGen.genRand.Next(7, 13) + (height * 2) / div, 3, WorldGen.genRand.Next(3, 6) - horizontality, direction, Tile);
@@ -317,7 +316,7 @@ public class MeteorGeneration
                     if (!Main.tileSolid[tt1])
                         tt = -1;
                     else
-                        if (TileID.Sets.IsATreeTrunk[tt1] || tt1 == TileID.LargePiles || tt1 == TileID.LargePiles2 || tt1 == TileID.SmallPiles || tt1 == TileID.Sunflower) tt = -1;
+                        if (tt1 == TileID.Trees || tt1 == TileID.LargePiles || tt1 == TileID.LargePiles2 || tt1 == TileID.SmallPiles || tt1 == TileID.Sunflower) tt = -1;
                 }
 
                 if (ww != WallID.None) ww = CharredSoilWall;

@@ -1,4 +1,5 @@
-﻿using Everware.Content.Base;
+﻿using Everware.Common.Systems;
+using Everware.Content.Base;
 using Everware.Content.Base.Items;
 using Everware.Content.Base.Tiles;
 using Everware.Utils;
@@ -18,6 +19,12 @@ public class MagicStoneTile : EverTile
         Main.tileMerge[ModContent.TileType<CharredSoilTile>()][Type] = true;
         Main.tileLighted[Type] = true;
         AddMapEntry(new Color(55, 71, 168));
+    }
+
+    public override void PostDraw(int i, int j, SpriteBatch spriteBatch)
+    {
+        var asset = Assets.Textures.Meteor.Tiles.MagicStoneTile_Backlight.Asset;
+        DrawingUtils.DrawSlopedTile(spriteBatch, asset, i, j, Color.Lerp(Color.White, Lighting.GetColor(new Point(i, j)), 0.75f), new Vector2(200, 200));
     }
 
     public override void ModifyLight(int i, int j, ref float r, ref float g, ref float b)
@@ -46,10 +53,9 @@ public class MagicStoneTile : EverTile
         }
         base.ModifyLight(i, j, ref r, ref g, ref b);
     }
-
     public override void ExtraDrawSingleTile(int i, int j)
     {
-        var asset = Assets.Textures.Meteor.Tiles.MagicStoneGlow.Asset;
+        var asset = Assets.Textures.Meteor.Tiles.MagicStoneTile_Veins.Asset;
 
         int paint = Main.tile[i, j].TileColor;
 
@@ -66,6 +72,8 @@ public class MagicStoneTile : EverTile
         var effect = Assets.Effects.Meteor.MagicStoneStreaks.CreateGlow();
 
         effect.Parameters.NoiseTexture = Assets.Textures.Misc.PerlinNoise.Asset.Value;
+        effect.Parameters.Lightmap = LightmapSystem.ScreenLightmap.Target;
+        effect.Parameters.StreakColor = Color.DarkMagenta.ToVector4();
         effect.Parameters.ScreenPosition = new Vector2(Main.screenPosition.X / ExtraTarget.Target.Width, Main.screenPosition.Y / ExtraTarget.Target.Height * Main.LocalPlayer.gravDir);
         effect.Parameters.Progress = Main.LocalPlayer.gravDir == 1 ? GlobalTimer.Value / 10 : GlobalTimer.Value / -10;
         effect.Parameters.NoiseScale = new Vector2(20f, 1f) * 0.6f;

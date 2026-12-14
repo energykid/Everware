@@ -27,8 +27,18 @@ public class TestItem : EverItem
     {
         if (player.ItemAnimationJustStarted)
         {
-            Point p = Main.MouseWorld.ToTileCoordinates();
+            Vector2 v = Main.MouseWorld;
+
+            if (ScreenLock == Vector2.Zero) ScreenLock = v;
+            else ScreenLock = Vector2.Zero;
         }
         return base.UseItem(player);
+    }
+
+    [ModSystemHooks.ModifyScreenPosition]
+    public void LockScreen()
+    {
+        if (ScreenLock != Vector2.Zero)
+            Main.screenPosition = Vector2.Lerp(ScreenLock, Main.LocalPlayer.Center - new Vector2(Main.screenWidth / 2, Main.screenHeight / 2), 0f);
     }
 }

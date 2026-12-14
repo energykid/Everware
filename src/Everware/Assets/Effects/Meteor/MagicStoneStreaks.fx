@@ -9,10 +9,24 @@ float2 NoiseScale;
 float2 Resolution;
 float2 Resolution2;
 float2 ScreenPosition;
+
+float4 StreakColor;
+
 texture NoiseTexture;
 sampler2D NoiseSampler = sampler_state
 {
     Texture = (NoiseTexture);
+    AddressU = WRAP;
+    AddressV = WRAP;
+    MagFilter = POINT;
+    MinFilter = POINT;
+    Mipfilter = POINT;
+};
+
+texture Lightmap;
+sampler2D LightmapSampler = sampler_state
+{
+    Texture = (Lightmap);
     AddressU = WRAP;
     AddressV = WRAP;
     MagFilter = POINT;
@@ -31,6 +45,8 @@ float4 GlowEffect(float2 coords : TEXCOORD0, float4 color : COLOR0) : COLOR0
     float4 c = float4(color.r, color.g, color.b, 0.0);
 
     float4 col = tex2D(uImage0, coords);
+    float4 lC = tex2D(LightmapSampler, coords);
+    float4 light = lerp(lC, float4(1.0, 1.0, 1.0, 1.0), avg(lC.rgb));
     
     float2 a = pixelateCoords(coords * NoiseScale, Resolution / NoiseScale) + float2(0.0, p);
     
@@ -46,9 +62,9 @@ float4 GlowEffect(float2 coords : TEXCOORD0, float4 color : COLOR0) : COLOR0
     finalCol *= 0.5;
     
     if (col1.r > 0.75)
-        return col + finalCol;
+        return (col * light) + (finalCol * StreakColor);
         
-    return col;
+    return col * light;
 }
 
 technique GlowShader
