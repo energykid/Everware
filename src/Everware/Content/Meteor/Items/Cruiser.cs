@@ -249,13 +249,16 @@ public class Cruiser : ModMount
 
             using (var _ = Main.spriteBatch.Scope())
             {
+                float easedRatio = Easing.OutSine(dashRatio);
+                drawPlayer.GetModPlayer<MeteorCruiserPlayer>().DashTime += (0.5f * (easedRatio + 0.1f)) / 50f;
+
                 var flameAsset = Assets.Textures.Meteor.Items.MeteorCruiser_DashMask.Asset;
-                var color = Color.White * Easing.OutSine(dashRatio);
-                float p1 = MathHelper.Lerp(1f, 0f, Main.GlobalTimeWrappedHourly % 1f);
-                float p2 = MathHelper.Lerp(1f, 0f, ((Main.GlobalTimeWrappedHourly) + 0.5f) % 1f);
+                var color = Color.White * easedRatio;
+                float p1 = MathHelper.Lerp(1f, 0f, drawPlayer.GetModPlayer<MeteorCruiserPlayer>().DashTime % 1f);
+                float p2 = MathHelper.Lerp(1f, 0f, (drawPlayer.GetModPlayer<MeteorCruiserPlayer>().DashTime + 0.5f) % 1f);
 
                 var eff1 = Assets.Effects.Misc.GradientClip.CreateEffect();
-                eff1.Parameters.LightingColor = color.ToVector4();
+                eff1.Parameters.LightingColor = color.ToVector4() * 0.25f;
                 eff1.Parameters.ColorClip = p1;
                 eff1.Parameters.ColorClipUpper = pwid(p1);
                 eff1.Parameters.Gradient = Assets.Textures.Meteor.NPCs.MeteorFlameGradient.Asset.Value;
@@ -266,7 +269,7 @@ public class Cruiser : ModMount
 
                 Main.spriteBatch.End();
                 var eff2 = Assets.Effects.Misc.GradientClip.CreateEffect();
-                eff2.Parameters.LightingColor = color.ToVector4();
+                eff2.Parameters.LightingColor = color.ToVector4() * 0.25f;
                 eff2.Parameters.ColorClip = p2;
                 eff2.Parameters.ColorClipUpper = pwid(p2);
                 eff2.Parameters.Gradient = Assets.Textures.Meteor.NPCs.MeteorFlameGradient.Asset.Value;
@@ -336,6 +339,7 @@ public class MeteorCruiserPlayer : ModPlayer
     
     public float DashVelocity = 0f;
     public float DashCooldown = 0f;
+    public float DashTime = 0f;
     
     public Vector2 PositionPrediction = Vector2.Zero;
     public bool CruiserMounted = false;
