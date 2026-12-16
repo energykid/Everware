@@ -1,9 +1,7 @@
 ﻿using Everware.Utils;
-using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using Terraria.ID;
-using static Terraria.ModLoader.BackupIO;
 
 namespace Everware.Content.Meteor.Items;
 
@@ -41,8 +39,10 @@ internal class MeteorHammerProjectile : ModProjectile
 
     private Vector3 _crossVector = Vector3.Zero;
     private Vector3 _oldPosition = Vector3.Zero;
-    private float _speed = 3f;
     private bool _speedFlipped = false;
+
+
+    private ref float Speed => ref Projectile.ai[1];
 
     private Vector3 Center3D
     {
@@ -67,10 +67,26 @@ internal class MeteorHammerProjectile : ModProjectile
         Projectile.penetrate = -1;
     }
 
+    public override void SendExtraAI(BinaryWriter writer)
+    {
+        base.SendExtraAI(writer);
+        writer.WriteVector3(_crossVector);
+        writer.WriteVector3(_oldPosition);
+        writer.Write(_speedFlipped);
+    }
+    public override void ReceiveExtraAI(BinaryReader reader)
+    {
+        base.ReceiveExtraAI(reader);
+        _crossVector = reader.ReadVector3();
+        _oldPosition = reader.ReadVector3();
+        _speedFlipped = reader.ReadBoolean();
+    }
+
     public override void OnSpawn(IEntitySource source)
     {
         _oldPosition = new Vector3(Projectile.Center, 0);
         Projectile.Center += Projectile.velocity;
+        Speed = 3f;
     }
 
     public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
@@ -79,7 +95,7 @@ internal class MeteorHammerProjectile : ModProjectile
 
         _oldPosition = Center3D + velocity * (1f - target.knockBackResist);
         _speedFlipped = !_speedFlipped;
-        _speed = 7f;
+        Speed = 7f;
     }
 
     public override void AI()
@@ -121,8 +137,8 @@ internal class MeteorHammerProjectile : ModProjectile
         var oldPosition = Center3D;
         var velocity = Center3D - _oldPosition;
 
-        _speed = MathHelper.Lerp(_speed, 3f, 0.95f);
-        velocity += (Center3D - player3D).SafeNormalize(Vector3.Zero).Cross(_crossVector) * _speed;
+        Speed = MathHelper.Lerp(Speed, 3f, 0.95f);
+        velocity += (Center3D - player3D).SafeNormalize(Vector3.Zero).Cross(_crossVector) * Speed;
 
         Center3D += velocity;
         _oldPosition = oldPosition;
