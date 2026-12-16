@@ -432,6 +432,11 @@ Items: {
 		// DisplayName: Scatterstone Item
 		// Tooltip: ""
 	}
+
+	MeteorHammer: {
+		// DisplayName: Meteor Hammer
+		// Tooltip: ""
+	}
 }
 
 Biomes: {
@@ -486,6 +491,7 @@ Projectiles: {
 	// HungrimoireTeeth.DisplayName: Hungrimoire Teeth
 	// HungrimoireToothSpawner.DisplayName: Hungrimoire Tooth Spawner
 	// MeteorHeadExplosion.DisplayName: Meteor Head Explosion
+	// MeteorHammerProjectile.DisplayName: Meteor Hammer Projectile
 }
 
 Buffs: {
