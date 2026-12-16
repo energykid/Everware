@@ -77,7 +77,7 @@ internal class MeteorHammerProjectile : ModProjectile
     {
         var velocity = Center3D - _oldPosition;
 
-        _oldPosition = Center3D + velocity;
+        _oldPosition = Center3D + velocity * (1f - target.knockBackResist);
         _speedFlipped = !_speedFlipped;
         _speed = 7f;
     }
@@ -85,6 +85,7 @@ internal class MeteorHammerProjectile : ModProjectile
     public override void AI()
     {
         Projectile.velocity = Vector2.Zero;
+        Projectile.netUpdate = true;
 
         if (!Projectile.TryGetOwner(out Player? player))
         {
