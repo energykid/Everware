@@ -157,7 +157,7 @@ public class StarCrossedGrassTile : EverTile
 
                     Point a = new Point(Math.Clamp(topLeft.X + i, 0, Main.maxTilesX), Math.Clamp(topLeft.Y + j, 0, Main.maxTilesY));
 
-                    if (Main.tile[a].TileType == ModContent.TileType<MagicStoneTile>())
+                    if (Main.tile[a].TileType == ModContent.TileType<MagicStoneTile>() || Main.tile[a].TileType == ModContent.TileType<ScatterstoneTile>())
                     {
                         var asset = Assets.Textures.Meteor.Tiles.MagicStoneGlowRing.Asset;
                         Texture2D? texture = asset.Value;

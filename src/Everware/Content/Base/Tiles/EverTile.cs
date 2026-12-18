@@ -156,6 +156,11 @@ public abstract class EverTile : ModTile
     /// </summary>
     public virtual void ExtraPostDrawEverything()
     {
+        DrawMerges();
+    }
+
+    public void DrawMerges(bool forTarget = false)
+    {
         if (Merge != null)
         {
             Vector2 padding = DrawingUtils.TilemapPadding();
@@ -168,7 +173,7 @@ public abstract class EverTile : ModTile
 
                     Point a = new Point(Math.Clamp(topLeft.X + i, 0, Main.maxTilesX), Math.Clamp(topLeft.Y + j, 0, Main.maxTilesY));
 
-                    if (Merge.SelfTiles.Contains(Main.tile[a].TileType))
+                    if (Merge.SelfTiles.Contains(Main.tile[a].TileType) || Merge.SelfTiles.Contains(TileMerge.AllTiles))
                     {
                         Point[] pts =
                         {
@@ -179,8 +184,25 @@ public abstract class EverTile : ModTile
                         };
                         for (int k = 0; k < 4; k++)
                         {
-                            if (Merge.OtherTiles.Contains(Main.tile[a + pts[k]].TileType))
-                                Merge.Draw(a.X, a.Y, k);
+                            Tile selfTile = Main.tile[a];
+                            Tile otherTile = Main.tile[a + pts[k]];
+
+                            bool merge = false;
+                            
+                            if (Merge.SelfTiles.Contains(selfTile.TileType) &&
+                                Merge.OtherTiles.Contains(TileMerge.AllTiles)) merge = true;
+                            if (Merge.OtherTiles.Contains(otherTile.TileType) &&
+                                Merge.SelfTiles.Contains(TileMerge.AllTiles)) merge = true;
+
+                            if (selfTile.TileType == otherTile.TileType) merge = false;
+                            if (!selfTile.HasTile || !otherTile.HasTile) merge = false;
+                            if (!Main.tileSolid[selfTile.TileType] || !Main.tileSolid[otherTile.TileType]) merge = false;
+
+                            if (Merge.SelfTiles.Contains(selfTile.TileType) || merge)
+                            {
+                                if (Merge.OtherTiles.Contains(otherTile.TileType))
+                                    Merge.Draw(a.X, a.Y, k, forTarget);
+                            }
                         }
                     }
                 }
@@ -209,6 +231,9 @@ public abstract class EverTile : ModTile
                 Vector2 padding = DrawingUtils.TilemapPadding();
                 
                 Main.spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, Main.DefaultSamplerState, null, Main.Rasterizer, null, Main.GameViewMatrix.EffectMatrix);
+                
+                ExtraPreDrawEverything();
+                
                 for (int i = -16 - (int)padding.X; i < (Main.screenWidth / 16) + 16 + (int)padding.X; i++)
                 {
                     for (int j = -16 - (int)padding.Y; j < (Main.screenHeight / 16) + 16 + (int)padding.Y; j++)

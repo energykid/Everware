@@ -5,6 +5,7 @@ namespace Everware.Content.Base.Tiles;
 
 public class TileMerge(List<int> selfTiles, List<int> otherTiles, Asset<Texture2D> asset)
 {
+    public const int AllTiles = -4; 
     public List<int> SelfTiles => selfTiles;
     public List<int> OtherTiles => otherTiles;
     public Asset<Texture2D> Asset => asset;
@@ -21,11 +22,13 @@ public class TileMerge(List<int> selfTiles, List<int> otherTiles, Asset<Texture2
     /// 1 = up.
     /// 2 = left.
     /// 3 = right.</param>
-    public void Draw(int i, int j, int k)
+    public void Draw(int i, int j, int k, bool forTarget = false)
     {
-        int frame = (((int)Math.Sin(i * 11.42f) * 6) % 3) + (((int)Math.Sin(j * 12.42f) * 6) % 3);
+        int frame = ((i % 3) + (j % 3)) % 3;
+        Vector2 v2 = new Vector2(i * 16, j * 16);
+        if (forTarget) v2 += new Vector2(Main.screenPosition.X % 2, Main.screenPosition.Y % 2);
         Main.EntitySpriteDraw(Asset.Value,
-            new Vector2(i * 16, j * 16) - Main.screenPosition, Asset.Frame(3, 4, frame, k),
+            v2 - Main.screenPosition, Asset.Frame(3, 4, frame, k),
             Glow ? Color.White : Lighting.GetColor(new Point(i, j)), 0f, Vector2.Zero, 1f, SpriteEffects.None);
     }
 }

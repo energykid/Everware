@@ -20,6 +20,10 @@ public class ScatterstoneTile : EverTile
         Main.tileMerge[ModContent.TileType<CharredSoilTile>()][Type] = true;
         Main.tileLighted[Type] = true;
         AddMapEntry(new Color(55, 71, 168));
+        Merge = new(
+            [TileMerge.AllTiles],
+            [Type], 
+            Assets.Textures.Meteor.Tiles.ScatterstoneMerge.Asset);
     }
     
     public override void ExtraDrawSingleTile(int i, int j)
@@ -67,7 +71,14 @@ public class ScatterstoneTile : EverTile
         
         base.ModifyLight(i, j, ref r, ref g, ref b);
     }
-    
+
+    public override void ExtraPostDrawEverything() { }
+
+    public override void ExtraPreDrawEverything()
+    {
+        DrawMerges(true);
+    }
+
     public override void ExtraDrawEverything()
     {
         Main.spriteBatch.End(out var sb);

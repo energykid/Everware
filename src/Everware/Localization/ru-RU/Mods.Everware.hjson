@@ -407,28 +407,8 @@ Items: {
 		// Tooltip: ""
 	}
 
-	MeteoriteRubbleItem1x1: {
-		// DisplayName: Meteorite Rubble Item1x1
-		// Tooltip: ""
-	}
-
-	MeteoriteRubbleItem3x2: {
-		// DisplayName: Meteorite Rubble Item3x2
-		// Tooltip: ""
-	}
-
-	MagicStoneRubble: {
-		// DisplayName: Magic Stone Rubble
-		// Tooltip: ""
-	}
-
-	MeteorFloatingRubbleItem: {
-		// DisplayName: Meteor Floating Rubble Item
-		// Tooltip: ""
-	}
-
 	ScatterstoneItem: {
-		// DisplayName: Scatterstone Item
+		// DisplayName: Scatterstone
 		// Tooltip: ""
 	}
 }
