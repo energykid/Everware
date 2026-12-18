@@ -11,7 +11,7 @@ public class Meteorite : EverTile
     public override bool UsesExtraTarget => true;
     public override string Texture => "Everware/Assets/Textures/Misc/Tiles/TransparentDummyTileTexture";
     public override string GlowcoatTileTexture => "Everware/Assets/Textures/Meteor/Tiles/MeteoriteTile";
-
+    
     public override bool HasGlowcoatTileTexture => true;
     public override void SetStaticDefaults()
     {
@@ -26,6 +26,10 @@ public class Meteorite : EverTile
         MinPick = 50;
         Main.tileLighted[Type] = true;
         RegisterItemDrop(ItemID.Meteorite);
+        Merge = new(
+            [Type, ModContent.TileType<ScatterstoneTile>(), ModContent.TileType<MagicStoneTile>()],
+            [ModContent.TileType<CharredSoilTile>(), ModContent.TileType<StarCrossedGrassTile>()], 
+            Assets.Textures.Misc.Tiles.TestMerge.Asset);
     }
     public override void ModifyFrameMerge(int i, int j, ref int up, ref int down, ref int left, ref int right, ref int upLeft, ref int upRight, ref int downLeft, ref int downRight)
     {
@@ -43,35 +47,6 @@ public class Meteorite : EverTile
         intensity /= (dist / 100);
         
         base.ModifyLight(i, j, ref r, ref g, ref b);
-    }
-
-    public override void ExtraPostDrawEverything()
-    {
-        Vector2 padding = DrawingUtils.TilemapPadding();
-        Point p1 = Main.screenPosition.ToTileCoordinates();
-        Point p2 = Main.ScreenSize.ToVector2().ToTileCoordinates();
-        for (int i = p1.X - (int)padding.X; i < p1.X + p2.X + padding.X; i++)
-        {
-            for (int j = p1.Y - (int)padding.Y; j < p1.Y + p2.Y + padding.Y; j++)
-            {
-                if (Main.tile[i, j].TileType == Type || Main.tile[i, j].TileType == ModContent.TileType<ScatterstoneTile>())
-                {
-                    for (int k = 0; k < 4; k++)
-                    {
-                        var asset = Assets.Textures.Meteor.Tiles.MeteoriteTile_Merge.Asset;
-
-                        Vector2 ii = new Vector2(i, j) + new Vector2(0, 1).RotatedBy(k * MathHelper.PiOver2);
-                        if (Main.tile[ii.ToPoint()].TileType == ModContent.TileType<CharredSoilTile>() ||
-                            Main.tile[ii.ToPoint()].TileType == ModContent.TileType<CharredStoneTile>() || 
-                            Main.tile[ii.ToPoint()].TileType == ModContent.TileType<MagicStoneTile>())
-                        {
-                            Main.EntitySpriteDraw(asset.Value, new Vector2(i * 16, j * 16) + new Vector2(8, 8) - Main.screenPosition,
-                                asset.Frame(), Lighting.GetColor(i, j), k * MathHelper.PiOver2, asset.Frame().Size() / 2, 1f, SpriteEffects.None);
-                        }
-                    }
-                }
-            }
-        }
     }
 
     public override void ExtraDrawSingleTile(int i, int j)

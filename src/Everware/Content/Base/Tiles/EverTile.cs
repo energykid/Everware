@@ -12,6 +12,8 @@ public abstract class EverTile : ModTile
     public Asset<Texture2D> GlowmaskAsset;
 
     public virtual Color MapColor => Color.Transparent;
+
+    public TileMerge? Merge = null;
     
     #region Paint
     private readonly Dictionary<int, EverTileRenderTargetHolder> paintCache = [];
@@ -70,8 +72,11 @@ public abstract class EverTile : ModTile
     public virtual string GlowcoatTileTexture => "";
 
     public virtual bool HasGlowcoatTileTexture => false;
+    
+    #region Targets
     public static RenderTargetLease ExtraTarget;
-
+    #endregion
+    
     public override void Load()
     {
         if (Main.netMode != NetmodeID.Server)
@@ -127,10 +132,11 @@ public abstract class EverTile : ModTile
         DrawingUtils.DrawSlopedTile(Main.spriteBatch, Asset, i, j, Color.White, new Vector2(16) - ScreenOffset);
     }
 
-    public virtual void ExtraDrawPreEverything()
+    public virtual void ExtraPreDrawEverything()
     {
 
     }
+    
     /// <summary>
     /// Calls once per type when UsesExtraDrawing is enabled.
     /// Used to draw full-screen shaders on tiles.
@@ -146,12 +152,40 @@ public abstract class EverTile : ModTile
 
     /// <summary>
     /// Calls once per type when UsesExtraDrawing is enabled.
-    /// Used to draw extra things after ExtraTarget is drawn.
-    /// Override this if you want ExtraTarget-reliant tiles to merge with non-ExtraTarget-reliant ones.
+    /// Used to draw extra things after ExtraTarget is drawn in full.
     /// </summary>
     public virtual void ExtraPostDrawEverything()
     {
-        
+        if (Merge != null)
+        {
+            Vector2 padding = DrawingUtils.TilemapPadding();
+            
+            for (int i = -16 - (int)padding.X; i < (Main.screenWidth / 16) + 16 + (int)padding.X; i++)
+            {
+                for (int j = -16 - (int)padding.Y; j < (Main.screenHeight / 16) + 16 + (int)padding.Y; j++)
+                {
+                    Point topLeft = (Main.screenPosition / 16).ToPoint();
+
+                    Point a = new Point(Math.Clamp(topLeft.X + i, 0, Main.maxTilesX), Math.Clamp(topLeft.Y + j, 0, Main.maxTilesY));
+
+                    if (Merge.SelfTiles.Contains(Main.tile[a].TileType))
+                    {
+                        Point[] pts =
+                        {
+                            new(0, 1),
+                            new(0, -1),
+                            new(-1, 0),
+                            new(1, 0)
+                        };
+                        for (int k = 0; k < 4; k++)
+                        {
+                            if (Merge.OtherTiles.Contains(Main.tile[a + pts[k]].TileType))
+                                Merge.Draw(a.X, a.Y, k);
+                        }
+                    }
+                }
+            }
+        }
     }
 
     public Vector2 RoundedScreenPosition;
@@ -160,6 +194,7 @@ public abstract class EverTile : ModTile
     private void DrawExtraTarget(On_Main.orig_DoDraw_Tiles_Solid orig, Main self)
     {
         orig(self);
+        
         if (UsesExtraTarget)
         {
             RoundedScreenPosition = Main.screenPosition;
@@ -188,7 +223,6 @@ public abstract class EverTile : ModTile
                         }
                     }
                 }
-                ExtraDrawPreEverything();
                 Main.spriteBatch.End();
             }
 

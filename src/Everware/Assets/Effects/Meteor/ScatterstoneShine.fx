@@ -101,7 +101,8 @@ float4 Effect(float2 coords : TEXCOORD0, float4 color : COLOR0) : COLOR0
         }
     }
     
-    compositeLightColor.b *= 0.5;
+    compositeLightColor.r *= 0.65;
+    compositeLightColor.g *= 0.65;
     
     if (edgePixel(coords, pixelLength, uImage0)) compositeLightColor = baseCompositeLightColor;
     

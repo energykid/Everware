@@ -11,6 +11,7 @@ float2 Resolution2;
 float2 ScreenPosition;
 
 float4 StreakColor;
+float4 VeinColor;
 
 texture NoiseTexture;
 sampler2D NoiseSampler = sampler_state
@@ -62,9 +63,9 @@ float4 GlowEffect(float2 coords : TEXCOORD0, float4 color : COLOR0) : COLOR0
     finalCol *= 0.5;
     
     if (col1.r > 0.75)
-        return (col * light) + (finalCol * StreakColor);
+        return (col * (light * VeinColor)) + (finalCol * StreakColor);
         
-    return col * light;
+    return col * (light * VeinColor);
 }
 
 technique GlowShader

@@ -63,7 +63,7 @@ public class StarCrossedGrassTile : EverTile
             });
     }
     ParticleLayer StreakLayer = new();
-    public override void ExtraDrawPreEverything()
+    public override void ExtraPreDrawEverything()
     {
         StreakLayer.Draw();
     }
