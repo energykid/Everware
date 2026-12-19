@@ -178,5 +178,46 @@ public static partial class ColorExtensions
                 return (color.R == lowest ? 3f + g2 : 5f - r2) / 6f;
             }
         }
+        
+        public Vector4 ToHslWithAlpha()
+        {
+            var highest = Math.Max(Math.Max(color.R, color.G), color.B);
+            var lowest = Math.Min(Math.Min(color.R, color.G), color.B);
+
+            var range = highest - lowest;
+
+            var r2 = 0f;
+            var g2 = 0f;
+            var b2 = 0f;
+            if (range != 0)
+            { 
+                r2 = (highest - color.R) / range;
+                g2 = (highest - color.G) / range;
+                b2 = (highest - color.B) / range;
+            }
+
+            var hue = GetHue();
+
+            var lightness = (lowest + highest) * 0.5f;
+
+            var saturation = range / (lightness <= 0.5f ? (highest + lowest) : (2f - highest - lowest));
+
+            return new Vector4(hue, saturation, lightness, color.A);
+
+            float GetHue()
+            {
+                if (color.R == highest)
+                {
+                    return (color.G == lowest ? 5f + b2 : 1f - g2) / 6f;
+                }
+
+                if (color.G == highest)
+                {
+                    return (color.B == lowest ? 1f + r2 : 3f - b2) / 6f;
+                }
+
+                return (color.R == lowest ? 3f + g2 : 5f - r2) / 6f;
+            }
+        }
     }
 }

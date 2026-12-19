@@ -88,6 +88,7 @@ public class ScatterstoneTile : EverTile
         effect.Parameters.ShineTexture = Assets.Textures.Meteor.Tiles.ScatterstoneShine.Asset.Value;
         effect.Parameters.CrackTexture = Assets.Textures.Meteor.Tiles.ScatterstoneOverlay.Asset.Value;
         effect.Parameters.Lightmap = LightmapSystem.ScreenLightmap.Target;
+        effect.Parameters.Paintmap = PaintmapSystem.ScreenTilePaintmap.Target;
         effect.Parameters.ScreenPosition = new Vector2(RoundedScreenPosition.X / ExtraTarget.Target.Width, RoundedScreenPosition.Y / ExtraTarget.Target.Height * Main.LocalPlayer.gravDir);
         effect.Parameters.ScreenResolution = ExtraTarget.Target.Size();
         effect.Parameters.ShineResolution = Assets.Textures.Meteor.Tiles.ScatterstoneShine.Asset.Size();

@@ -1,4 +1,5 @@
 #include "../Utilities.fxh"
+#include "../Paint.fxh"
 
 sampler uImage0 : register(s0);
 
@@ -11,6 +12,17 @@ texture Lightmap;
 sampler2D LightmapSampler = sampler_state
 {
     Texture = (Lightmap);
+    AddressU = WRAP;
+    AddressV = WRAP;
+    MagFilter = POINT;
+    MinFilter = POINT;
+    Mipfilter = POINT;
+};
+
+texture Paintmap;
+sampler2D PaintmapSampler = sampler_state
+{
+    Texture = (Paintmap);
     AddressU = WRAP;
     AddressV = WRAP;
     MagFilter = POINT;
@@ -66,6 +78,8 @@ float4 Effect(float2 coords : TEXCOORD0, float4 color : COLOR0) : COLOR0
 {
     float4 light = tex2D(LightmapSampler, coords);
     
+    float4 paint = tex2D(PaintmapSampler, coords);
+    
     float4 col = tex2D(uImage0, coords);
     
     float2 crackFactor = float2(1.0, 1.0) / CrackResolution * ScreenResolution;
@@ -106,10 +120,12 @@ float4 Effect(float2 coords : TEXCOORD0, float4 color : COLOR0) : COLOR0
     
     if (edgePixel(coords, pixelLength, uImage0)) compositeLightColor = baseCompositeLightColor;
     
+    col2 = parsePaint(col2, paint);
+    
     col = lerp(col, float4(0.2, 0.2, 0.5, col.a), avg(compositeLightColor.rgb));
     
     if (col.a < 1.0) return float4(0.0, 0.0, 0.0, 0.0);
-    return col * light * float4(col2.r, col2.g, col2.b, 1.0) + (shine * ShineColor * light) + compositeLightColor;
+    return col * light * float4(col2.r, col2.g, col2.b, 1.0) + parsePaint(shine * ShineColor * light, paint) + compositeLightColor;
 }
 
 technique Shader
