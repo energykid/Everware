@@ -23,7 +23,7 @@ public class ScatterstoneTile : EverTile
         Merge = new(
             [TileMerge.AllTiles],
             [Type], 
-            Assets.Textures.Meteor.Tiles.ScatterstoneMerge.Asset);
+            Assets.Textures.Meteor.Tiles.ScatterstoneMerge.Asset) { Glow = true };
     }
     
     public override void ExtraDrawSingleTile(int i, int j)
@@ -76,6 +76,13 @@ public class ScatterstoneTile : EverTile
 
     public override void ExtraPreDrawEverything()
     {
+        // Draw merges to the paint shader target
+        DrawMergesToPaintmap();
+    }
+
+    public override void ExtraDrawToTarget()
+    {
+        // Draw merges to the tile shader target
         DrawMerges(true);
     }
 
@@ -88,7 +95,7 @@ public class ScatterstoneTile : EverTile
         effect.Parameters.ShineTexture = Assets.Textures.Meteor.Tiles.ScatterstoneShine.Asset.Value;
         effect.Parameters.CrackTexture = Assets.Textures.Meteor.Tiles.ScatterstoneOverlay.Asset.Value;
         effect.Parameters.Lightmap = LightmapSystem.ScreenLightmap.Target;
-        effect.Parameters.Paintmap = PaintmapSystem.ScreenTilePaintmap.Target;
+        effect.Parameters.Paintmap = PaintmapSystem.TilePaintmap.Target;
         effect.Parameters.ScreenPosition = new Vector2(RoundedScreenPosition.X / ExtraTarget.Target.Width, RoundedScreenPosition.Y / ExtraTarget.Target.Height * Main.LocalPlayer.gravDir);
         effect.Parameters.ScreenResolution = ExtraTarget.Target.Size();
         effect.Parameters.ShineResolution = Assets.Textures.Meteor.Tiles.ScatterstoneShine.Asset.Size();

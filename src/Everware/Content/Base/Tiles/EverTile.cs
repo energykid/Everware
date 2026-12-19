@@ -92,7 +92,15 @@ public abstract class EverTile : ModTile
                 ExtraTarget = ScreenspaceTargetProvider.Shared.Create(Main.graphics.GraphicsDevice, (w, h, offW, offH) => (offW, offH));
             });
 
+        On_Main.DoDraw_UpdateCameraPosition += DrawPaint;
         On_Main.DoDraw_Tiles_Solid += DrawExtraTarget;
+    }
+
+    private void DrawPaint(On_Main.orig_DoDraw_UpdateCameraPosition orig)
+    {
+        orig();
+        if (!Main.gameMenu)
+            ExtraPreDrawEverything();
     }
 
     public override void Unload()
@@ -104,6 +112,7 @@ public abstract class EverTile : ModTile
             });
 
         On_Main.DoDraw_Tiles_Solid -= DrawExtraTarget;
+        On_Main.DoDraw_UpdateCameraPosition -= DrawPaint;
     }
 
     public Asset<Texture2D> Asset;
@@ -134,6 +143,11 @@ public abstract class EverTile : ModTile
 
     public virtual void ExtraPreDrawEverything()
     {
+        
+    }
+    
+    public virtual void ExtraDrawToTarget()
+    {
 
     }
     
@@ -159,7 +173,19 @@ public abstract class EverTile : ModTile
         DrawMerges();
     }
 
-    public void DrawMerges(bool forTarget = false)
+    public static readonly Point[] MergeDirections =
+        {
+            new(0, 1),
+            new(0, -1),
+            new(-1, 0),
+            new(1, 0)
+        };
+
+    public void DrawMergesToPaintmap()
+    {
+        DrawMerges(forTarget: true, paint: true);
+    }
+    public void DrawMerges(bool forTarget = false, bool paint = false)
     {
         if (Merge != null)
         {
@@ -175,33 +201,36 @@ public abstract class EverTile : ModTile
 
                     if (Merge.SelfTiles.Contains(Main.tile[a].TileType) || Merge.SelfTiles.Contains(TileMerge.AllTiles))
                     {
-                        Point[] pts =
-                        {
-                            new(0, 1),
-                            new(0, -1),
-                            new(-1, 0),
-                            new(1, 0)
-                        };
                         for (int k = 0; k < 4; k++)
                         {
-                            Tile selfTile = Main.tile[a];
-                            Tile otherTile = Main.tile[a + pts[k]];
+                            Point b = a + MergeDirections[k];
 
-                            bool merge = false;
-                            
-                            if (Merge.SelfTiles.Contains(selfTile.TileType) &&
-                                Merge.OtherTiles.Contains(TileMerge.AllTiles)) merge = true;
-                            if (Merge.OtherTiles.Contains(otherTile.TileType) &&
-                                Merge.SelfTiles.Contains(TileMerge.AllTiles)) merge = true;
-
-                            if (selfTile.TileType == otherTile.TileType) merge = false;
-                            if (!selfTile.HasTile || !otherTile.HasTile) merge = false;
-                            if (!Main.tileSolid[selfTile.TileType] || !Main.tileSolid[otherTile.TileType]) merge = false;
-
-                            if (Merge.SelfTiles.Contains(selfTile.TileType) || merge)
+                            if (b.X > 2 && b.X < Main.maxTilesX - 2 && b.Y > 2 && b.Y < Main.maxTilesY - 2)
                             {
-                                if (Merge.OtherTiles.Contains(otherTile.TileType))
-                                    Merge.Draw(a.X, a.Y, k, forTarget);
+                                Tile selfTile = Main.tile[a];
+                                Tile otherTile = Main.tile[b];
+
+                                bool merge = false;
+                            
+                                if (Merge.SelfTiles.Contains(selfTile.TileType) &&
+                                    Merge.OtherTiles.Contains(TileMerge.AllTiles)) merge = true;
+                                if (Merge.OtherTiles.Contains(otherTile.TileType) &&
+                                    Merge.SelfTiles.Contains(TileMerge.AllTiles)) merge = true;
+
+                                if (selfTile.TileType == otherTile.TileType) merge = false;
+                                if (!selfTile.HasTile || !otherTile.HasTile) merge = false;
+                                if (!Main.tileSolid[selfTile.TileType] || !Main.tileSolid[otherTile.TileType]) merge = false;
+
+                                if (Merge.SelfTiles.Contains(selfTile.TileType) || merge)
+                                {
+                                    if (Merge.OtherTiles.Contains(otherTile.TileType))
+                                    {
+                                        if (!paint)
+                                            Merge.Draw(a.X, a.Y, k, forTarget);
+                                        else
+                                            Merge.DrawToPaintmap(a.X, a.Y, k);
+                                    }
+                                }
                             }
                         }
                     }
@@ -232,7 +261,7 @@ public abstract class EverTile : ModTile
                 
                 Main.spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, Main.DefaultSamplerState, null, Main.Rasterizer, null, Main.GameViewMatrix.EffectMatrix);
                 
-                ExtraPreDrawEverything();
+                ExtraDrawToTarget();
                 
                 for (int i = -16 - (int)padding.X; i < (Main.screenWidth / 16) + 16 + (int)padding.X; i++)
                 {
