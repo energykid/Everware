@@ -53,6 +53,8 @@ public abstract class EverStatueTile : EverMultitile
     }
     public override void PlaceInWorld(int i, int j, Item item)
     {
+        base.PlaceInWorld(i, j, item);
+        
         Point pos = new Point(i, j);
 
         while (Main.tile[pos].TileFrameX != 0)

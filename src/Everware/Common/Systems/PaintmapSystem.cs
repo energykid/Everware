@@ -15,7 +15,7 @@ public class PaintmapSystem : ModSystem
 
     public override void Load()
     {
-        On_Main.DoDraw_WallsTilesNPCs += UpdatePaintmaps;
+        On_Main.DoDraw_UpdateCameraPosition += UpdatePaintmaps;
 
         if (Main.netMode != NetmodeID.Server)
             ThreadUtils.RunOnMainThread(() =>
@@ -28,9 +28,57 @@ public class PaintmapSystem : ModSystem
             });
     }
 
+    private void UpdatePaintmaps(On_Main.orig_DoDraw_UpdateCameraPosition orig)
+    {
+        orig();
+        if (!Main.gameMenu)
+        {
+            using (TilePaintmap.Scope(preserveContents: true, clearColor: Color.Transparent))
+            {
+                var pixel = Assets.Textures.Misc.SinglePixel.Asset;
+
+                var shd = Assets.Effects.Misc.PaintTextureSolid.CreateColorEffect();
+            
+                Main.spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, Main.DefaultSamplerState, null, Main.Rasterizer, shd.Shader, Main.GameViewMatrix.ZoomMatrix);
+            
+                for (int i = 0; i <= TilePaintmap.Target.Width / 16; i++)
+                {
+                    for (int j = 0; j <= TilePaintmap.Target.Height / 16; j++)
+                    {
+                        Tile t = Main.tile[
+                            (int)(Main.screenPosition.X / 16) - (Padding / 2) + i,
+                            (int)(Main.screenPosition.Y / 16) - (Padding / 2) + j];
+
+                        if (t.TileColor != 0)
+                        {
+                            Vector4 v = PaintList[t.TileColor];
+                            Color c = new Color(v.X, v.Y, v.Z, v.W);
+
+                            Vector2 drawPosition = new Vector2((Padding / 2f) * -16);
+                            drawPosition += new Vector2(-Main.screenPosition.X % 16f, -Main.screenPosition.Y % 16f);
+                            drawPosition += new Vector2(Main.screenPosition.X % 2, Main.screenPosition.Y % 2);
+
+                            Main.EntitySpriteDraw(pixel.Value, drawPosition + new Vector2(i * 16, j * 16), pixel.Frame(), c, 0,
+                                Vector2.Zero, 16f, SpriteEffects.None);
+                        }
+                    }
+                }
+
+                foreach (DeferredSprite spr in PaintDraws)
+                {
+                    Main.EntitySpriteDraw(spr.sprite, spr.position, spr.sourceRectangle, spr.color, spr.rotation, spr.origin, spr.scale, spr.spriteEffects);
+                }
+            
+                Main.spriteBatch.End();
+            }
+        
+            PaintDraws.Clear();
+        }
+    }
+
     public override void Unload()
     {
-        On_Main.DoDraw_WallsTilesNPCs -= UpdatePaintmaps;
+        On_Main.DoDraw_UpdateCameraPosition -= UpdatePaintmaps;
         
         if (Main.netMode != NetmodeID.Server)
             ThreadUtils.RunOnMainThread(() =>
@@ -45,48 +93,6 @@ public class PaintmapSystem : ModSystem
     {
         Main.spriteBatch.End(out var sb);
         
-        using (TilePaintmap.Scope(preserveContents: true, clearColor: Color.Transparent))
-        {
-            var pixel = Assets.Textures.Misc.SinglePixel.Asset;
-
-            var shd = Assets.Effects.Misc.PaintTextureSolid.CreateColorEffect();
-            
-            Main.spriteBatch.Begin(sb with {CustomEffect = shd.Shader, BlendState = BlendState.AlphaBlend});
-            
-            for (int i = 0; i <= TilePaintmap.Target.Width / 16; i++)
-            {
-                for (int j = 0; j <= TilePaintmap.Target.Height / 16; j++)
-                {
-                    Tile t = Main.tile[
-                        (int)(Main.screenPosition.X / 16) - (Padding / 2) + i,
-                        (int)(Main.screenPosition.Y / 16) - (Padding / 2) + j];
-
-                    if (t.TileColor != 0)
-                    {
-                        Vector4 v = PaintList[t.TileColor];
-                        Color c = new Color(v.X, v.Y, v.Z, v.W);
-
-                        Vector2 drawPosition = new Vector2((Padding / 2f) * -16);
-                        drawPosition += new Vector2(-Main.screenPosition.X % 16f, -Main.screenPosition.Y % 16f);
-                        drawPosition += new Vector2(Main.screenPosition.X % 2, Main.screenPosition.Y % 2);
-
-                        Main.EntitySpriteDraw(pixel.Value, drawPosition + new Vector2(i * 16, j * 16), pixel.Frame(), c, 0,
-                            Vector2.Zero, 16f, SpriteEffects.None);
-                    }
-                }
-            }
-
-            foreach (DeferredSprite spr in PaintDraws)
-            {
-                Main.EntitySpriteDraw(spr.sprite, spr.position, spr.sourceRectangle, spr.color, spr.rotation, spr.origin, spr.scale, spr.spriteEffects);
-            }
-            
-            Main.spriteBatch.End();
-        }
-        
-        Main.spriteBatch.Begin(sb);
-        
-        PaintDraws.Clear();
         
         orig(self);
     }

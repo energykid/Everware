@@ -97,11 +97,6 @@ public class ForgingKiln : EverMultitile
         base.KillMultiTile(i, j, frameX, frameY);
     }
 
-    public override void PlaceInWorld(int i, int j, Item item)
-    {
-
-    }
-
     public override IEnumerable<Item> GetItemDrops(int i, int j)
     {
         return [new Item(ModContent.ItemType<ForgingKilnItem>())];

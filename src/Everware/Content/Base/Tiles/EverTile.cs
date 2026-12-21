@@ -2,6 +2,7 @@
 using Everware.Utils;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 using Terraria.ID;
 
 namespace Everware.Content.Base.Tiles;
@@ -92,8 +93,22 @@ public abstract class EverTile : ModTile
                 ExtraTarget = ScreenspaceTargetProvider.Shared.Create(Main.graphics.GraphicsDevice, (w, h, offW, offH) => (offW, offH));
             });
 
+        On_WorldGen.KillTile += UpdateMerge_KillTile;
+        
         On_Main.DoDraw_UpdateCameraPosition += DrawPaint;
         On_Main.DoDraw_Tiles_Solid += DrawExtraTarget;
+    }
+
+    private void UpdateMerge_KillTile(On_WorldGen.orig_KillTile orig, int i, int j, bool fail, bool effectOnly, bool noItem)
+    {
+        orig(i, j, fail, effectOnly, noItem);
+        if (!effectOnly && !fail)
+        {
+            if (Merge != null)
+            {
+                Merge.RemovePoint(new Point(i, j));
+            }
+        }
     }
 
     private void DrawPaint(On_Main.orig_DoDraw_UpdateCameraPosition orig)
@@ -173,14 +188,6 @@ public abstract class EverTile : ModTile
         DrawMerges();
     }
 
-    public static readonly Point[] MergeDirections =
-        {
-            new(0, 1),
-            new(0, -1),
-            new(-1, 0),
-            new(1, 0)
-        };
-
     public void DrawMergesToPaintmap()
     {
         DrawMerges(forTarget: true, paint: true);
@@ -189,54 +196,33 @@ public abstract class EverTile : ModTile
     {
         if (Merge != null)
         {
-            Vector2 padding = DrawingUtils.TilemapPadding();
-            
-            for (int i = -16 - (int)padding.X; i < (Main.screenWidth / 16) + 16 + (int)padding.X; i++)
+            foreach (var pt in Merge.AllPoints)
             {
-                for (int j = -16 - (int)padding.Y; j < (Main.screenHeight / 16) + 16 + (int)padding.Y; j++)
-                {
-                    Point topLeft = (Main.screenPosition / 16).ToPoint();
-
-                    Point a = new Point(Math.Clamp(topLeft.X + i, 0, Main.maxTilesX), Math.Clamp(topLeft.Y + j, 0, Main.maxTilesY));
-
-                    if (Merge.SelfTiles.Contains(Main.tile[a].TileType) || Merge.SelfTiles.Contains(TileMerge.AllTiles))
-                    {
-                        for (int k = 0; k < 4; k++)
-                        {
-                            Point b = a + MergeDirections[k];
-
-                            if (b.X > 2 && b.X < Main.maxTilesX - 2 && b.Y > 2 && b.Y < Main.maxTilesY - 2)
-                            {
-                                Tile selfTile = Main.tile[a];
-                                Tile otherTile = Main.tile[b];
-
-                                bool merge = false;
-                            
-                                if (Merge.SelfTiles.Contains(selfTile.TileType) &&
-                                    Merge.OtherTiles.Contains(TileMerge.AllTiles)) merge = true;
-                                if (Merge.OtherTiles.Contains(otherTile.TileType) &&
-                                    Merge.SelfTiles.Contains(TileMerge.AllTiles)) merge = true;
-
-                                if (selfTile.TileType == otherTile.TileType) merge = false;
-                                if (!selfTile.HasTile || !otherTile.HasTile) merge = false;
-                                if (!Main.tileSolid[selfTile.TileType] || !Main.tileSolid[otherTile.TileType]) merge = false;
-
-                                if (Merge.SelfTiles.Contains(selfTile.TileType) || merge)
-                                {
-                                    if (Merge.OtherTiles.Contains(otherTile.TileType))
-                                    {
-                                        if (!paint)
-                                            Merge.Draw(a.X, a.Y, k, forTarget);
-                                        else
-                                            Merge.DrawToPaintmap(a.X, a.Y, k);
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
+                if (!paint)
+                    Merge.Draw(pt.Point.X, pt.Point.Y, pt.Direction, forTarget);
+                else
+                    Merge.DrawToPaintmap(pt.Point.X, pt.Point.Y, pt.Direction);
             }
         }
+    }
+
+    public override void DrawEffects(int i, int j, SpriteBatch spriteBatch, ref TileDrawInfo drawData)
+    {
+        base.DrawEffects(i, j, spriteBatch, ref drawData);
+        if (Merge != null && Merge.AllPoints.FirstOrDefault(A => { return A.Point == new Point(i, j); }, null) == null)
+        {
+            Merge.AddPoint(new Point(i, j));
+        }
+    }
+
+    public override void PlaceInWorld(int i, int j, Item item)
+    {
+        if (Merge != null)
+        {
+            Merge.AddPoint(new Point(i, j));
+        }
+
+        base.PlaceInWorld(i, j, item);
     }
 
     public Vector2 RoundedScreenPosition;
@@ -261,8 +247,6 @@ public abstract class EverTile : ModTile
                 
                 Main.spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, Main.DefaultSamplerState, null, Main.Rasterizer, null, Main.GameViewMatrix.EffectMatrix);
                 
-                ExtraDrawToTarget();
-                
                 for (int i = -16 - (int)padding.X; i < (Main.screenWidth / 16) + 16 + (int)padding.X; i++)
                 {
                     for (int j = -16 - (int)padding.Y; j < (Main.screenHeight / 16) + 16 + (int)padding.Y; j++)
@@ -277,6 +261,9 @@ public abstract class EverTile : ModTile
                         }
                     }
                 }
+                
+                ExtraDrawToTarget();
+                
                 Main.spriteBatch.End();
             }
 
