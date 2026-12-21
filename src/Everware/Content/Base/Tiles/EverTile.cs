@@ -203,9 +203,10 @@ public abstract class EverTile : ModTile
     public override void DrawEffects(int i, int j, SpriteBatch spriteBatch, ref TileDrawInfo drawData)
     {
         base.DrawEffects(i, j, spriteBatch, ref drawData);
-        if (Merge != null && Merge.AllPoints.FirstOrDefault(A => { return A.Point == new Point(i, j); }, null) == null)
+        if (Merge != null)
         {
-            Merge.AddPoint(new Point(i, j));
+            if (Merge.AllPoints.FirstOrDefault(a => { return a.Point == new Point(i, j); }, null) == null)
+                Merge.AddPoint(new Point(i, j));
         }
     }
 

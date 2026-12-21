@@ -55,6 +55,8 @@ public class TileMerge(List<int> selfTiles, List<int> otherTiles, Asset<Texture2
                         if (!selfTile.HasTile || !otherTile.HasTile) merge = false;
                         if (!Main.tileSolid[selfTile.TileType] || !Main.tileSolid[otherTile.TileType])
                             merge = false;
+                        if (Main.tileFrameImportant[selfTile.TileType] || Main.tileFrameImportant[otherTile.TileType])
+                            merge = false;
 
                         if (SelfTiles.Contains(selfTile.TileType) || merge)
                         {
