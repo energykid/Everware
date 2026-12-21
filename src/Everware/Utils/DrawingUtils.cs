@@ -6,6 +6,21 @@ namespace Everware.Utils;
 [Autoload]
 public static class DrawingUtils
 {
+    public static void DrawWall(SpriteBatch sb, int i, int j, Asset<Texture2D> texture, Color color)
+    {
+        Tile tile = Main.tile[i, j];
+        
+        // Wall position is always constant, drawing it around whatever tile with 8px padding, nothing special.
+        var position = new Vector2(j * 16 - (int)Main.screenPosition.X - 8, i * 16 - (int)Main.screenPosition.Y - 8) + new Vector2(Main.offScreenRange);
+
+        var src = new Rectangle(0, 0, 32, 32);
+        src.X = tile.WallFrameX;
+        src.Y = tile.WallFrameY + Main.wallFrame[tile.WallType] * 180;
+        
+        // SpriteBatch will work similarly.
+        Main.tileBatch.Draw(texture.Value, position, src, color, Vector2.Zero);
+    }
+    
     public static void DrawSlopedTile(SpriteBatch sb, Asset<Texture2D> asset, int i, int j, Color color, Vector2 offset, float sc = 1f)
     {
         var hasTile = Main.tile[i, j].HasTile;
