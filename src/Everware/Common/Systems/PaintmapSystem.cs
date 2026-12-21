@@ -39,7 +39,7 @@ public class PaintmapSystem : ModSystem
 
                 var shd = Assets.Effects.Misc.PaintTextureSolid.CreateColorEffect();
             
-                Main.spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, Main.DefaultSamplerState, null, Main.Rasterizer, shd.Shader, Main.GameViewMatrix.ZoomMatrix);
+                Main.spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, Main.DefaultSamplerState, null, Main.Rasterizer, shd.Shader);
             
                 for (int i = 0; i <= TilePaintmap.Target.Width / 16; i++)
                 {

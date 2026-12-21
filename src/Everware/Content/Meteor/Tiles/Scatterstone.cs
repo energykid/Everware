@@ -74,12 +74,6 @@ public class ScatterstoneTile : EverTile
 
     public override void ExtraPostDrawEverything() { }
 
-    public override void ExtraPreDrawEverything()
-    {
-        // Draw merges to the paint shader target
-        DrawMergesToPaintmap();
-    }
-
     public override void ExtraDrawToTarget()
     {
         // Draw merges to the tile shader target

@@ -95,7 +95,7 @@ public abstract class EverTile : ModTile
 
         On_WorldGen.KillTile += UpdateMerge_KillTile;
         
-        On_Main.DoDraw_UpdateCameraPosition += DrawPaint;
+        On_Main.DoDraw_Tiles_Solid += DrawPaint;
         On_Main.DoDraw_Tiles_Solid += DrawExtraTarget;
     }
 
@@ -111,11 +111,9 @@ public abstract class EverTile : ModTile
         }
     }
 
-    private void DrawPaint(On_Main.orig_DoDraw_UpdateCameraPosition orig)
+    private void DrawPaint(On_Main.orig_DoDraw_Tiles_Solid orig, Main self)
     {
-        orig();
-        if (!Main.gameMenu)
-            ExtraPreDrawEverything();
+        orig(self);
     }
 
     public override void Unload()
@@ -127,7 +125,7 @@ public abstract class EverTile : ModTile
             });
 
         On_Main.DoDraw_Tiles_Solid -= DrawExtraTarget;
-        On_Main.DoDraw_UpdateCameraPosition -= DrawPaint;
+        On_Main.DoDraw_Tiles_Solid -= DrawPaint;
     }
 
     public Asset<Texture2D> Asset;
@@ -188,10 +186,6 @@ public abstract class EverTile : ModTile
         DrawMerges();
     }
 
-    public void DrawMergesToPaintmap()
-    {
-        DrawMerges(forTarget: true, paint: true);
-    }
     public void DrawMerges(bool forTarget = false, bool paint = false)
     {
         if (Merge != null)
@@ -227,6 +221,12 @@ public abstract class EverTile : ModTile
 
     public Vector2 RoundedScreenPosition;
     public Vector2 ScreenOffset;
+
+    [ModPlayerHooks.ModifyScreenPosition]
+    public void AfterScreenPosition()
+    {
+        DrawMerges(forTarget: true, paint: true);
+    }
 
     private void DrawExtraTarget(On_Main.orig_DoDraw_Tiles_Solid orig, Main self)
     {
